@@ -1411,7 +1411,7 @@ const data=`ARI|Arizona Cardinals|22|NFC|97233F|FFB612|2-5;ATL|Atlanta Falcons|1
 const nflTeams=data.split(';').map(x=>{const a=x.split('|');return {code:a[0],abbr:a[0],name:a[1],id:a[2],conf:a[3],bg:'#'+a[4],trim:'#'+a[5],snapshot:a[6]}});
 let teams=nflTeams,byCode=new Map(teams.map(t=>[t.code,t])),byId=new Map(teams.map(t=>[t.id,t]));
 // College catalog loads from the server's ESPN-backed endpoint. These popular teams allow offline first render.
-const collegeSeed=[['BSU','Boise State','68','0033A0','D64309'],['ORE','Oregon','2483','007030','FEE123'],['IND','Indiana','84','990000','EEEDDD'],['TENN','Tennessee','2633','FF8200','FFFFFF'],['BAMA','Alabama','333','9E1B32','FFFFFF'],['UGA','Georgia','61','BA0C2F','000000'],['OSU','Ohio State','194','BB0000','666666'],['MICH','Michigan','130','00274C','FFCB05'],['PSU','Penn State','213','041E42','FFFFFF'],['TEX','Texas','251','BF5700','FFFFFF'],['ND','Notre Dame','87','0C2340','C99700'],['CLEM','Clemson','228','F56600','522D80'],['OU','Oklahoma','201','841617','FFFFFF'],['LSU','LSU','99','461D7C','FDD023'],['MIAMI','Miami (FL)','2390','F47321','005030'],['USC','USC','30','990000','FFC72C'],['UCLA','UCLA','26','2D68C4','F2A900'],['WASH','Washington','264','4B2E83','B7A57A'],['BYU','BYU','252','002E5D','FFFFFF'],['FLA','Florida','57','0021A5','FA4616'],['FSU','Florida State','52','782F40','CEB888'],['AUB','Auburn','2','0C2340','E87722'],['NEB','Nebraska','158','E41C38','FFFFFF'],['IOWA','Iowa','2294','000000','FFCD00'],['WIS','Wisconsin','275','C5050C','FFFFFF'],['NW','Northwestern','77','4E2A84','FFFFFF'],['STAN','Stanford','24','8C1515','FFFFFF']];
+const collegeSeed=[['PUR','Purdue','2509','CEB888','000000'],['BSU','Boise State','68','0033A0','D64309'],['ORE','Oregon','2483','007030','FEE123'],['IND','Indiana','84','990000','EEEDDD'],['TENN','Tennessee','2633','FF8200','FFFFFF'],['BAMA','Alabama','333','9E1B32','FFFFFF'],['UGA','Georgia','61','BA0C2F','000000'],['OSU','Ohio State','194','BB0000','666666'],['MICH','Michigan','130','00274C','FFCB05'],['PSU','Penn State','213','041E42','FFFFFF'],['TEX','Texas','251','BF5700','FFFFFF'],['ND','Notre Dame','87','0C2340','C99700'],['CLEM','Clemson','228','F56600','522D80'],['OU','Oklahoma','201','841617','FFFFFF'],['LSU','LSU','99','461D7C','FDD023'],['MIAMI','Miami (FL)','2390','F47321','005030'],['USC','USC','30','990000','FFC72C'],['UCLA','UCLA','26','2D68C4','F2A900'],['WASH','Washington','264','4B2E83','B7A57A'],['BYU','BYU','252','002E5D','FFFFFF'],['FLA','Florida','57','0021A5','FA4616'],['FSU','Florida State','52','782F40','CEB888'],['AUB','Auburn','2','0C2340','E87722'],['NEB','Nebraska','158','E41C38','FFFFFF'],['IOWA','Iowa','2294','000000','FFCD00'],['WIS','Wisconsin','275','C5050C','FFFFFF'],['NW','Northwestern','77','4E2A84','FFFFFF'],['STAN','Stanford','24','8C1515','FFFFFF']];
 let collegeTeams=collegeSeed.map(([code,name,id,bg,trim])=>({code,abbr:code,name,id,bg:'#'+bg,trim:'#'+trim,snapshot:'—',logo:'https://a.espncdn.com/i/teamlogos/ncaa/500/'+id+'.png'}));
 const collegeRecords=new Map();let collegeRanks={},collegeColors={};
 function effectiveRank(code){const v=S.ranks[code];return v==='unranked'?'':validCollegeRank(v)||validCollegeRank(collegeRanks[code])}
@@ -1820,6 +1820,11 @@ function applyLoadedCollegeTeams(payload){
   snapshot:/^\d+-\d+(?:-\d+)?$/.test(String(t.record))?t.record:'—',logo:String(t.logo||''),rank:validCollegeRank(t.rank)
  }));
  if(!rows.length)return;
+ // Purdue must remain selectable even if the upstream catalog is incomplete.
+ const purdue=rows.find(t=>t.id==='2509'||/^purdue(?: boilermakers)?$/i.test(t.name));
+ if(purdue){Object.assign(purdue,{code:'PUR',abbr:'PUR',name:'Purdue',id:'2509',logo:purdue.logo||'https://a.espncdn.com/i/teamlogos/ncaa/500/2509.png'});}
+ for(let i=rows.length-1;i>=0;i--)if(rows[i]!==purdue&&(rows[i].id==='2509'||/^purdue(?: boilermakers)?$/i.test(rows[i].name)))rows.splice(i,1);
+ for(const t of rows)if(t!==purdue&&t.code==='PUR')t.code='PUR_'+(t.id||'other');
  // Keep old codes from saved games and replace seed rows by matching ESPN team IDs.
  const ids=new Set(rows.map(x=>x.id).filter(Boolean));
  const currentIds={};
