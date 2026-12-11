@@ -1,23 +1,15 @@
-SPORTSCAST STUDIO — ABC / ESPN COLLEGE FOOTBALL — CLASSIC GLOSSY UPDATE
+SPORTSCAST STUDIO — 2026 NFL TV SCOREBUGS
 
-Based on the November 27 Prime Video and Settings Fix ZIP.
-Refined the existing ABC / ESPN college-only design with classic glossy broadcast gradients, curved metallic shoulders, compact proportions and revised typography. Other designs unchanged.
-Rank next to the school name. Center down & distance uses possession team's custom color.
-No possession shows SPORTS CAST. Existing controls are reused. College design is saved locally and sent to OBS in the server state.
+Upload app.py, controller.html, overlay.html, and README_UPLOAD.txt to the existing GitHub repository root. Commit and wait for Render to deploy.
+NFL selector: NBC / FOX / CBS / Prime Video / ESPN-ABC. Recreated from the ColorWay Sports October 13, 2026 reference images; not official network assets or exact broadcast fonts.
+College football designs and Purdue fallback retained from SPORTSCAST_PURDUE_FIX.zip.
+Existing controller code, server API and OBS URL remain unchanged. External team logos use existing URLs and show team abbreviations if unavailable.
+Local controller and OBS renderer checked with sample data; live network/deployment not verified.
 
-INSTALL
-1. Open https://github.com/coltensiegel5-cmyk/Sports-cast-scroebord/upload/main
-2. Upload controller.html, overlay.html and app.py from this ZIP to the repository root.
-3. Commit changes and allow Render to deploy.
-4. Refresh controller and OBS browser source. Select College Football > ABC / ESPN.
-Controller: https://sportscast-studio-colten.onrender.com/control
-OBS: https://sportscast-studio-colten.onrender.com/obs
-Keep controller open during broadcasts. Use Command+Shift+R if cached.
+NBC score color update: both score boxes use the selected team primary color, with glossy shading and a dark outline for white scores. Other designs unchanged.
 
-Local tests: controller design switching, rank, possession colors, no possession, NFL selection independence, and OBS state updates passed. Official broadcast font was approximated with system fonts. Production deployment and external logo/record feeds not tested.
+Expanded TV selector: Netflix Gridiron, NFL International World Feed (approximate), NFL Network (shared ESPN layout), YouTube NFL Brazil 2025. Nine selectable presets, eight distinct layouts. All are original web recreations, not network production assets. Previews use temporary logo cutouts from the supplied Dallas–Seattle screenshot; deployed code uses existing team logo URLs. Controller selection and OBS renderer tested locally with sample data.
 
-FONT UPDATE: custom vector score and clock numerals, wider team labels. No external font files. Only ABC / ESPN CFB design is affected.
 
-TRANSLUCENT UPDATE: ABC / ESPN team-color gradient stops use 76% opacity, preserving opaque lettering and logos. Gloss and shadows vary the effective transparency. Other designs and server unchanged.
-
-ABC/ESPN: when neither team has possession, the down strip displays SPORTSCAST (one word). Review, flag and timeout announcements retain priority.
+BROADCAST MOTION UPDATE
+All nine NFL presets have individually tuned static spotlights, moving light sweeps, logo edge highlights, score transitions, possession and down changes, play-clock transitions, and flag/review/timeout/field-goal highlights. Existing touchdown controls now have network-inspired styling. Motion respects the browser reduced-motion preference. These are original recreations, not official network files. College Football remains unchanged.
