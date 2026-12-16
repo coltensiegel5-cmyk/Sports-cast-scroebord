@@ -13,6 +13,7 @@ import webbrowser
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 from html import escape
+import stats_backend
 
 HERE = Path(__file__).resolve().parent
 
@@ -257,6 +258,28 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         global STATE, VERSION
         path, _, query = self.path.partition('?')
+        if path in ('/stats','/obs/stats'):
+            if path == '/stats' and not self.trusted_device():
+                return self.respond(self.landing('Sign in to open Live Stats.'),401)
+            return self.respond((HERE / 'stats.html').read_bytes())
+        if path in ('/api/stats/games','/api/stats/summary','/api/stats/selection','/api/live-game'):
+            try:
+                params=urllib.parse.parse_qs(query)
+                if path == '/api/live-game':
+                    if not self.trusted_device():return self.respond('Unauthorized',401,'text/plain')
+                    result=stats_backend.live_game(params,_espn_get)
+                elif path.endswith('/games'):
+                    if not self.trusted_device():return self.respond('Unauthorized',401,'text/plain')
+                    result=stats_backend.games(params,_espn_get)
+                elif path.endswith('/summary'):
+                    chosen=stats_backend.selection()
+                    if not self.trusted_device() and (not chosen['visible'] or chosen['league']!=params.get('league',[''])[0] or chosen['event']!=params.get('event',[''])[0]):
+                        return self.respond('Unauthorized',401,'text/plain')
+                    result=stats_backend.summary(params,_espn_get)
+                else:result=stats_backend.selection()
+                return self.respond(json.dumps(result),ctype='application/json; charset=utf-8')
+            except (ValueError,RuntimeError) as exc:
+                return self.respond(json.dumps({'error':str(exc)}),400 if isinstance(exc,ValueError) else 503,'application/json; charset=utf-8')
         if path == '/health':
             return self.respond('ok', ctype='text/plain; charset=utf-8')
         if path == '/api/college-teams':
@@ -282,7 +305,7 @@ class Handler(BaseHTTPRequestHandler):
             html = html.replace('</body>', '<div style="max-width:1190px;margin:8px auto 20px;padding:0 12px;text-align:right"><a href="/logout" style="color:#b8d5ff;font:12px system-ui">Sign out of controller</a></div></body>', 1)
             return self.respond(html)
         if path == '/':
-            return self.respond((HERE / 'index.html').read_bytes())
+            return self.respond((HERE / 'index.html').read_bytes()) if (HERE / 'index.html').exists() else self.redirect('/control')
         self.respond('Not found', 404, 'text/plain; charset=utf-8')
 
     def landing(self, warning=''):
@@ -293,6 +316,16 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         global STATE, VERSION
+        if self.path.partition('?')[0] == '/api/stats/selection':
+            if not self.trusted_device() or self.headers.get('Content-Type','').split(';')[0] != 'application/json':
+                return self.respond('Unauthorized',401,'text/plain')
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                if not 1<=size<=4096:raise ValueError('Invalid request size')
+                result=stats_backend.select(json.loads(self.rfile.read(size)))
+                return self.respond(json.dumps(result),ctype='application/json; charset=utf-8')
+            except (ValueError,TypeError) as exc:
+                return self.respond(json.dumps({'error':str(exc)}),400,'application/json; charset=utf-8')
         if self.path.partition('?')[0] == '/login':
             try:
                 n = int(self.headers.get('Content-Length', '0'))
