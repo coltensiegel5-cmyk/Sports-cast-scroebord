@@ -522,7 +522,8 @@ function scAnim(el,kind,name,duration,now){const start=scStarts[kind];if(start==
 function scDecorate(svg,s,d,a,h,pos,down,clock,pc,q,event,now){
  const cfg=SCFX[d]||SCFX.classic,ns='http://www.w3.org/2000/svg';svg.dataset.broadcastMotion='on';svg.style.setProperty('--sweep-duration',cfg.speed+'s');svg.style.setProperty('--sweep-phase',-((now-scEpoch)/1000%cfg.speed)+'s');
  const defs=svg.querySelector('defs'),layer=svg.querySelector('g');
- const mask=d==='fox'?`<rect x="${pos==='home'?515:pos==='away'?122:318}" y="8" width="266" height="40" fill="white"/><rect x="382" y="63" width="136" height="81" rx="3" fill="white"/>`:cfg.mask;
+ const maskSide=s.flag&&!s.reviewActive&&['away','home'].includes(s.flagTeam)?s.flagTeam:pos;
+ const mask=d==='fox'?`<rect x="${maskSide==='home'?515:maskSide==='away'?122:318}" y="8" width="266" height="40" fill="white"/><rect x="382" y="63" width="136" height="81" rx="3" fill="white"/>`:cfg.mask;
  defs.insertAdjacentHTML('beforeend',`<mask id="sc-fx-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="900" height="200">${mask}</mask><linearGradient id="sc-toplight" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="${cfg.tint}" stop-opacity=".7"/><stop offset=".16" stop-color="${cfg.tint}" stop-opacity=".13"/><stop offset=".49" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient><radialGradient id="sc-spot"><stop stop-color="${cfg.tint}" stop-opacity=".65"/><stop offset=".46" stop-color="${cfg.tint}" stop-opacity=".20"/><stop offset="1" stop-color="${cfg.tint}" stop-opacity="0"/></radialGradient><linearGradient id="sc-sweep-gradient" x1="0" y1="0" x2="1" y2=".22"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".35" stop-color="${cfg.tint}" stop-opacity=".05"/><stop offset=".49" stop-color="${cfg.tint}" stop-opacity=".5"/><stop offset=".52" stop-color="#fff" stop-opacity=".62"/><stop offset=".59" stop-color="${cfg.tint}" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`);
  // Insert over the backgrounds but below the score, logo and clock lettering where possible.
  // A light alpha over the whole silhouette gives the metallic rim a natural highlight.
@@ -552,7 +553,9 @@ window.drawNFL2026=function(s){
  const d=s.design||'tv', a=s.away||{},h=s.home||{},ac=hex(a.bgColor),hc=hex(h.bgColor),at=hex(a.trimColor,'#fffFFF'),ht=hex(h.trimColor,'#fffFFF');
  const pos=['away','home'].includes(s.possession)?s.possession:'none', ball=pos==='away'?a:pos==='home'?h:null;
  let down=s.reviewActive?'REVIEW':s.flag?'FLAG':s.timeoutActive?'TIMEOUT':ball&&!s.cfbDownHidden?(s.cfbDown||ball.tabText||'SPORTSCAST'):'SPORTSCAST';
- if(s.quarter==='HALFTIME'||s.quarter==='FINAL')down='SPORTSCAST';
+ if((s.quarter==='HALFTIME'||s.quarter==='FINAL')&&!s.flag&&!s.reviewActive&&!s.timeoutActive)down='SPORTSCAST';
+ const flagMode=s.flag&&!s.reviewActive, statusSide=flagMode&&['away','home'].includes(s.flagTeam)?s.flagTeam:pos;
+ const flagSlot=flagMode?' data-flag-slot="true"':'';
  const accent=s.reviewActive?'#c31e34':s.flag?'#f5cf37':s.timeoutActive?'#24527a':ball?hex(ball.bgColor):'#202730', fg=s.flag&&!s.reviewActive?'#171717':'#fff';
  const clock=s.clockHidden?'':s.clock||'15:00',q=s.quarter==='HALFTIME'?'HALF':s.quarter||'1ST',pc=s.playclockHidden?'':s.playclock||'40';
  const scNow=scTrack(s,d,a,h,pos,down,clock,pc,q);
@@ -572,30 +575,30 @@ window.drawNFL2026=function(s){
  let g=''; const rim='stroke="#c7cdd4" stroke-width="1.5"';
  if(d==='tv'||d==='nflnetwork'){
   g+=rect(34,48,832,92,'#15171a','rx="10" stroke="#818992" stroke-width="3"')+rect(36,50,414,87,'url(#a)','rx="8"')+rect(450,50,414,87,'url(#h)','rx="8"')+rect(36,50,828,87,'url(#shine)','rx="8"');
-  g+=path('M344 49 H556 L550 56 L547 77 Q545 84 535 84 H365 Q355 84 353 77 L350 56 Z',accent,'stroke="#ffffff40"')+text(450,73,down,down.length>11?19:25,`fill="${fg}"`);
+  g+=path('M344 49 H556 L550 56 L547 77 Q545 84 535 84 H365 Q355 84 353 77 L350 56 Z',accent,'stroke="#ffffff40"'+flagSlot)+text(450,73,down,down.length>11?19:25,`fill="${fg}"`);
   g+=rect(350,89,200,38,'#f5f6f8','rx="19" stroke="#1a1d21" stroke-width="4"')+text(380,114,q,18,'fill="#15191d"')+text(450,117,clock,29,'fill="#15191d"')+text(522,114,pc,20,'fill="#15191d"');
   g+=logo(a,47,51,148,84)+logo(h,705,51,148,84)+score(286,110,a,61)+score(614,110,h,61)+rec(56,130,a)+rec(844,130,h)+tos(246,121,a,24,8,true)+tos(575,121,h,24,8,true);
  }else if(d==='cbs'){
-  g+=rect(48,35,804,112,'#05080d','rx="7"')+rect(49,36,258,110,ac,'rx="3"')+rect(593,36,258,110,hc,'rx="3"')+rect(307,36,286,55,accent)+rect(307,91,286,55,'#08090b');
+  g+=rect(48,35,804,112,'#05080d','rx="7"')+rect(49,36,258,110,ac,'rx="3"')+rect(593,36,258,110,hc,'rx="3"')+rect(307,36,286,55,accent,flagSlot)+rect(307,91,286,55,'#08090b');
   g+=logo(a,65,42,120,96)+logo(h,715,42,120,96)+score(242,113,a,78)+score(658,113,h,78)+rec(77,139,a)+rec(823,139,h)+tos(190,130,a,31,8)+tos(605,130,h,31,8)+text(450,74,down,down.length>11?23:36,`fill="${fg}"`)+text(358,126,q,27)+text(475,126,clock,34)+(pc?rect(547,98,39,40,'#0a0c0f','stroke="#aa2831" stroke-width="2"')+text(567,125,pc,22):'')+rect(407,98,2,40,'#969a9f');
  }else if(d==='fox'){
-  let bx=pos==='home'?515:pos==='away'?122:318;
-  g+=rect(bx,8,266,40,accent)+text(bx+133,36,down,down.length>11?23:29,`fill="${fg}" font-weight="900"`)+logo(a,47,60,180,107)+logo(h,673,60,180,107)+score(300,138,a,90)+score(600,138,h,90)+rect(382,63,136,81,'#080b0bbb','rx="3"')+text(450,99,clock,38)+text(450,130,q,27)+(pc?text(450,155,pc,18):'')+tos(268,151,a,29,7)+tos(552,151,h,29,7)+rec(228,160,a)+rec(676,160,h);
+  let bx=statusSide==='home'?515:statusSide==='away'?122:318;
+  g+=rect(bx,8,266,40,accent,flagSlot)+text(bx+133,36,down,down.length>11?23:29,`fill="${fg}" font-weight="900"`)+logo(a,47,60,180,107)+logo(h,673,60,180,107)+score(300,138,a,90)+score(600,138,h,90)+rect(382,63,136,81,'#080b0bbb','rx="3"')+text(450,99,clock,38)+text(450,130,q,27)+(pc?text(450,155,pc,18):'')+tos(268,151,a,29,7)+tos(552,151,h,29,7)+rec(228,160,a)+rec(676,160,h);
  }else if(d==='netflix'){
   g+=path('M55 50 H320 L339 132 H55 Z','url(#a)','stroke="#bfc5d1" stroke-width="2"')+path('M580 50 H845 V132 H561 Z','url(#h)','stroke="#bfc5d1" stroke-width="2"')+path('M320 50 H580 L561 132 H339 Z','url(#dark)','stroke="#788593" stroke-width="1.3"')+path('M57 51 H320 L338 131 H57 Z','url(#shine)')+path('M580 51 H843 V131 H562 Z','url(#shine)');
-  g+=logo(a,64,52,145,76)+logo(h,690,52,145,76)+score(263,107,a,58)+score(637,107,h,58)+tos(229,119,a,20,5)+tos(603,119,h,20,5)+rec(87,125,a,12)+rec(813,125,h,12)+text(450,77,down,down.length>11?20:26,`fill="${fg}"`)+text(373,110,q,19)+text(450,111,clock,30)+text(531,110,pc,19)+text(pos==='away'?338:pos==='home'?562:450,111,pos==='none'?'':pos==='away'?'◀':'▶',16);
+  g+=logo(a,64,52,145,76)+logo(h,690,52,145,76)+score(263,107,a,58)+score(637,107,h,58)+tos(229,119,a,20,5)+tos(603,119,h,20,5)+rec(87,125,a,12)+rec(813,125,h,12)+(flagMode?rect(365,52,170,33,accent,'rx="3"'+flagSlot):'')+text(450,77,down,down.length>11?20:26,`fill="${fg}"`)+text(373,110,q,19)+text(450,111,clock,30)+text(531,110,pc,19)+text(pos==='away'?338:pos==='home'?562:450,111,pos==='none'?'':pos==='away'?'◀':'▶',16);
  }else if(d==='world'){
   g+=rect(12,70,876,58,'#10151e','rx="2" stroke="#d2dae5" stroke-width="1"')+rect(13,71,280,56,ac)+rect(366,71,280,56,hc)+rect(293,71,73,56,'#111820')+rect(646,71,241,56,'#17212d');
-  g+=logo(a,20,72,66,52)+text(131,104,a.code||'AWAY',25)+score(246,109,a,43)+logo(h,373,72,66,52)+text(485,104,h.code||'HOME',25)+score(600,109,h,43)+tos(199,118,a,20,4)+tos(553,118,h,20,4)+rec(130,120,a,12)+rec(485,120,h,12)+text(329,96,q,17)+text(329,117,pc,17)+text(703,106,clock,29)+rect(757,72,129,54,accent)+text(821,103,down,down.length>11?15:20,`fill="${fg}"`)+rect(12,129,876,14,'#263442')+text(450,140,'NFL  •  INTERNATIONAL FEED',10,'letter-spacing="2"');
+  g+=logo(a,20,72,66,52)+text(131,104,a.code||'AWAY',25)+score(246,109,a,43)+logo(h,373,72,66,52)+text(485,104,h.code||'HOME',25)+score(600,109,h,43)+tos(199,118,a,20,4)+tos(553,118,h,20,4)+rec(130,120,a,12)+rec(485,120,h,12)+text(329,96,q,17)+text(329,117,pc,17)+text(703,106,clock,29)+rect(757,72,129,54,accent,flagSlot)+text(821,103,down,down.length>11?15:20,`fill="${fg}"`)+rect(12,129,876,14,'#263442')+text(450,140,'NFL  •  INTERNATIONAL FEED',10,'letter-spacing="2"');
  }else if(d==='youtube'){
   g+=rect(35,45,830,96,'#121819','rx="3" stroke="#a4a8ad"')+rect(36,46,828,52,'#f4f5f6')+rect(36,46,98,52,ac)+rect(766,46,98,52,hc)+logo(a,38,47,94,50)+logo(h,768,47,94,50)+text(180,85,a.code||'AWAY',36,`fill="${ac}"`)+text(720,85,h.code||'HOME',36,`fill="${hc}"`)+text(306,87,a.score??'0',48,'fill="#151515"')+text(594,87,h.score??'0',48,'fill="#151515"')+rect(384,60,34,23,'#e62117','rx="6"')+path('M397 65 L397 78 L408 71 Z','#fff')+tx(425,80,'YouTube',23,'fill="#151515" font-weight="900"');
-  g+=tos(49,102,a,68,6)+tos(640,102,h,68,6)+text(pos==='home'?739:185,129,down,down.length>11?19:24,`fill="${fg}"`)+text(377,129,q,20)+text(463,130,clock,32)+text(548,129,pc,20)+rec(58,94,a,10)+rec(842,94,h,10);
+  g+=tos(49,102,a,68,6)+tos(640,102,h,68,6)+(flagMode?rect((statusSide==='home'?739:185)-102,109,204,30,accent,'rx="2"'+flagSlot):'')+text(statusSide==='home'?739:185,129,down,down.length>11?19:24,`fill="${fg}"`)+text(377,129,q,20)+text(463,130,clock,32)+text(548,129,pc,20)+rec(58,94,a,10)+rec(842,94,h,10);
  }else if(d==='prime'){
-  g+=path('M42 48 H858 L816 130 H84 Z','#10141b','stroke="#7c8288" stroke-width="3"')+path('M43 49 H308 L338 129 H84 Z','url(#a)')+path('M592 49 H857 L816 129 H562 Z','url(#h)')+path('M308 49 H592 L562 129 H338 Z','url(#dark)')+path('M307 48 L338 129 H330 L299 48 Z','url(#metal)')+path('M592 48 L562 129 H570 L600 48 Z','url(#metal)')+path('M379 49 H591 L573 91 H390 Z','#dce8ee')+text(350,76,'TNF',27,'font-style="italic"')+text(482,78,down,down.length>11?19:28,'fill="#181c22"')+text(367,116,q,20)+text(453,117,clock,32)+text(540,116,pc,25)+logo(a,66,51,136,76)+logo(h,698,51,136,76)+score(254,110,a,65)+score(646,110,h,65)+rec(191,122,a)+rec(709,122,h)+tos(213,125,a,18,4)+tos(631,125,h,18,4);
+  g+=path('M42 48 H858 L816 130 H84 Z','#10141b','stroke="#7c8288" stroke-width="3"')+path('M43 49 H308 L338 129 H84 Z','url(#a)')+path('M592 49 H857 L816 129 H562 Z','url(#h)')+path('M308 49 H592 L562 129 H338 Z','url(#dark)')+path('M307 48 L338 129 H330 L299 48 Z','url(#metal)')+path('M592 48 L562 129 H570 L600 48 Z','url(#metal)')+path('M379 49 H591 L573 91 H390 Z',flagMode?accent:'#dce8ee',flagSlot)+text(350,76,'TNF',27,'font-style="italic"')+text(482,78,down,down.length>11?19:28,'fill="#181c22"')+text(367,116,q,20)+text(453,117,clock,32)+text(540,116,pc,25)+logo(a,66,51,136,76)+logo(h,698,51,136,76)+score(254,110,a,65)+score(646,110,h,65)+rec(191,122,a)+rec(709,122,h)+tos(213,125,a,18,4)+tos(631,125,h,18,4);
  }else{
   g+=path('M40 119 Q64 57 117 57 H450 V121 H40 Z','url(#nbca)',rim)+path('M450 57 H783 Q835 57 860 119 H450 Z','url(#nbch)',rim)+rect(287,58,119,61,ac,'rx="4" stroke="#b4c5d5"')+rect(494,58,119,61,hc,'rx="4" stroke="#b4c5d5"')+rect(288,59,117,59,'url(#nbcScoreShine)','rx="3"')+rect(495,59,117,59,'url(#nbcScoreShine)','rx="3"');
   g+=path('M450 119 H860 L869 144 H450 Z','url(#nbch)',rim)+path('M40 119 H450 V144 H31 Z','url(#nbca)',rim);
-  watchLogo(a.logoUrl);watchLogo(h.logoUrl);g+=(loaded.has(a.logoUrl)?logo(a,72,60,103,55):'')+(loaded.has(h.logoUrl)?logo(h,725,60,103,55):'')+text(224,98,a.code||'AWAY',33)+text(676,98,h.code||'HOME',33)+text(345,104,a.score??'0',52,'font-weight="900" letter-spacing="-2" class="nfl26-score" stroke="#00000080" stroke-width="1.5" paint-order="stroke"')+text(555,104,h.score??'0',52,'font-weight="900" letter-spacing="-2" class="nfl26-score" stroke="#00000080" stroke-width="1.5" paint-order="stroke"')+tos(302,111,a,26,4)+tos(515,111,h,26,4)+rec(130,135,a,13)+rec(770,135,h,13)+text(pos==='away'?240:pos==='home'?650:650,137,down,down.length>11?18:22,`fill="${fg}"`);
+  watchLogo(a.logoUrl);watchLogo(h.logoUrl);g+=(loaded.has(a.logoUrl)?logo(a,72,60,103,55):'')+(loaded.has(h.logoUrl)?logo(h,725,60,103,55):'')+text(224,98,a.code||'AWAY',33)+text(676,98,h.code||'HOME',33)+text(345,104,a.score??'0',52,'font-weight="900" letter-spacing="-2" class="nfl26-score" stroke="#00000080" stroke-width="1.5" paint-order="stroke"')+text(555,104,h.score??'0',52,'font-weight="900" letter-spacing="-2" class="nfl26-score" stroke="#00000080" stroke-width="1.5" paint-order="stroke"')+tos(302,111,a,26,4)+tos(515,111,h,26,4)+rec(130,135,a,13)+rec(770,135,h,13)+(flagMode?rect((statusSide==='away'?240:650)-65,119,130,25,accent,'rx="2"'+flagSlot):'')+text(statusSide==='away'?240:650,137,down,down.length>11?18:22,`fill="${fg}"`);
   g+=circle(450,93,65,'url(#metal)')+circle(450,93,61,'url(#dark)','stroke="#e2e9f1" stroke-width="1.2"')+text(450,63,'SNF',17,'letter-spacing="2" fill="#e6edf3"')+text(450,103,clock,35)+path('M405 111 H495','none','stroke="#a1aab3" stroke-width="1"')+text(428,135,q,19)+text(479,135,pc,20);
  }
  const eventKind=s.reviewActive?'':s.flag?'flag':s.timeoutActive?'timeout':s.fgActive?'fg':s.demo?'demo':'';
@@ -2325,19 +2328,24 @@ for(const id of ['nn-cfb-away-score','nn-cfb-home-score','nn-cfb-clock','nn-cfb-
 #nfl-night[data-sport="cfb"] #nn-cfb-event.raised-event{top:auto!important;bottom:calc(100% + 4px)!important}
 #nfl-night[data-sport="cfb"] #nn-stage:has(#nn-cfb-event.raised-event:not([hidden])):not(:has(.touchdown-overlay:not([hidden]))) #nn-cfb-bug{translate:0 8px}
 #nfl-night[data-sport="cfb"] #nn-cfb-event.flag-event{background:#e5c235!important;border-color:#fff0a7;color:#151515}
-#nfl-night .touchdown-overlay{top:4px!important;box-sizing:border-box;height:min(36%,80px);min-height:49px;padding:3px 12px;gap:clamp(5px,1vw,15px)}
-#nfl-night .touchdown-overlay .td-logo{width:clamp(38px,8vw,83px);height:94%;max-height:72px}
-#nfl-night .touchdown-overlay .td-copy{gap:1px}
-#nfl-night .touchdown-overlay .td-team-name{font-size:clamp(9px,1.25vw,13px)}
-#nfl-night .touchdown-overlay .td-title{font-size:clamp(20px,3.2vw,34px);line-height:1}
-#nfl-night .touchdown-overlay .td-subtitle{font-size:clamp(8px,.9vw,11px);letter-spacing:.09em}
-#nfl-night .touchdown-overlay .td-six{padding:1px 5px}
-#nfl-night #nn-stage:has(.touchdown-overlay:not([hidden])) #nfl26-render{align-self:flex-end;margin:0 auto!important}
-#nfl-night #nn-stage:has(.touchdown-overlay:not([hidden])) #nfl26-render svg{height:100%!important;max-height:100%!important}
-#nfl-night[data-sport="cfb"] #nn-stage:has(.touchdown-overlay:not([hidden])) #nn-cfb-bug{align-self:flex-end;margin-bottom:3px}
-#nfl-night[data-sport="cfb"] #nn-stage:has(.touchdown-overlay:not([hidden])) .cfb-identity img{max-height:90%}
 
-#nfl-night #nn-stage:has(.touchdown-overlay:not([hidden])) #nfl26-render{height:clamp(88px,9vw,126px)}
-#nfl-night[data-sport="cfb"] #nn-stage:has(.touchdown-overlay:not([hidden])) #nn-cfb-bug{max-height:86px!important}
-#nfl-night[data-sport="cfb"][data-cfb-design="abc"] #nn-stage:has(.touchdown-overlay:not([hidden])) #nn-cfb-bug{max-width:715px!important}
+
+#nfl-night #nn-touchdown-overlay:not([hidden]) ~ #nfl26-render,
+#nfl-night #nn-touchdown-overlay:not([hidden]) ~ #nn-bug,
+#nfl-night #nn-touchdown-overlay:not([hidden]) ~ #nn-cfb-bug{
+ opacity:0!important;visibility:hidden!important;pointer-events:none!important
+}
+#nfl-night .touchdown-overlay{top:5px!important;box-sizing:border-box;height:min(74%,158px);min-height:54px;padding:6px 18px;gap:clamp(8px,1.5vw,20px);transform:translate(-50%,0)}
+#nfl-night .touchdown-overlay .td-logo{width:clamp(47px,10vw,126px);height:94%;max-height:137px}
+#nfl-night .touchdown-overlay .td-team-name{font-size:clamp(10px,1.6vw,18px)}
+#nfl-night .touchdown-overlay .td-title{font-size:clamp(27px,4.8vw,63px);line-height:1}
+#nfl-night .touchdown-overlay .td-subtitle{font-size:clamp(9px,1.3vw,15px);letter-spacing:.13em}
+#nfl-night[data-sport="cfb"] .cfb-network #nn-cfb-down.flagged,
+#nfl-night[data-sport="cfb"][data-cfb-design="abc"] .cfb-network #nn-cfb-down.flagged{
+ background:#f5cf37!important;background-image:none!important;border-color:#fff0a7!important;color:#151515!important;text-shadow:none!important
+}
+@media(max-width:700px){
+ #nfl-night .touchdown-overlay{padding:4px 8px}
+ #nfl-night .touchdown-overlay .td-title{font-size:clamp(24px,5vw,38px)}
+}
 </style></body></html>
