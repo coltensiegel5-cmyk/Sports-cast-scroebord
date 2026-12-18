@@ -178,7 +178,11 @@ STATE_PATH = Path(os.environ.get('SPORTSCAST_STATE_PATH', str(HERE / '.sportscas
 def _load_saved_state():
     try:
         value=json.loads(STATE_PATH.read_text(encoding='utf-8'))
-        return value if isinstance(value,dict) and isinstance(value.get('away'),dict) and isinstance(value.get('home'),dict) else None
+        if not (isinstance(value,dict) and isinstance(value.get('away'),dict) and isinstance(value.get('home'),dict)):
+            return None
+        value['design'] = 'fox' if value.get('design') == 'fox' else 'cbs'
+        value['cfbDesign'] = value['design']
+        return value
     except (OSError,ValueError,TypeError):
         return None
 
@@ -363,9 +367,9 @@ class Handler(BaseHTTPRequestHandler):
                     cleaned[side][colorfield] = raw if re.fullmatch(r'#[0-9a-fA-F]{6}', raw) else '#254a73'
             for k in ('clock','quarter','playclock','scale'):
                 cleaned[k] = str(data.get(k, ''))[:40]
-            cleaned['design'] = data.get('design') if data.get('design') in ('classic','tv','fox','cbs','prime','netflix','world','nflnetwork','youtube') else 'classic'
+            cleaned['design'] = 'fox' if data.get('design') == 'fox' else 'cbs'
             cleaned['sport'] = 'cfb' if data.get('sport') == 'cfb' else 'nfl'
-            cleaned['cfbDesign'] = 'abc' if data.get('cfbDesign') == 'abc' else 'original'
+            cleaned['cfbDesign'] = cleaned['design']
             cleaned['reviewActive'] = bool(data.get('reviewActive', False))
             cleaned['cfbDown'] = str(data.get('cfbDown', '1ST & 10'))[:44]
             cleaned['cfbDownHidden'] = bool(data.get('cfbDownHidden', False))
