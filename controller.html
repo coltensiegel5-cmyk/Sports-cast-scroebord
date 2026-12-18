@@ -493,6 +493,41 @@ const SCFX={
  cbs:{mask:'<rect x="48" y="35" width="804" height="112" rx="9" fill="white"/>',scores:[255,645],down:[450],clock:[459,127],pc:[548,127],tint:'#e5f1ff',speed:9,strength:.29,mode:'scScore'},
 };
 let scBefore=null,scStarts={},scEpoch=performance.now();
+
+// Show a short down-only announcement on an actual change of down number.
+// Track the underlying game state, not the temporary text, so clock and yard
+// changes never restart the timer. Flags, reviews, and goal-to-go take priority.
+let scDownPrevious=null,scDownMessage='',scDownDeadline=0,scDownTimer=null;
+function cancelDownAnnouncement(){
+ if(scDownTimer!==null)clearTimeout(scDownTimer);
+ scDownTimer=null;scDownMessage='';scDownDeadline=0;
+}
+function redrawDownAtExpiry(){
+ scDownTimer=null;
+ const remaining=scDownDeadline-performance.now();
+ if(scDownMessage&&remaining>0){scDownTimer=setTimeout(redrawDownAtExpiry,Math.ceil(remaining));return;}
+ if(lastState)window.drawNFL2026(lastState);
+}
+function announcedDown(s,a,h,pos,down){
+ const now=performance.now();
+ const match=String(down).match(/^\s*([1-4])(?:ST|ND|RD|TH)?\b/i);
+ const number=match?Number(match[1]):0;
+ const eligible=!!number&&pos!=='none'&&!s.cfbDownHidden&&!s.flag&&!s.reviewActive&&!s.timeoutActive&&!s.touchdownActive&&!['HALFTIME','FINAL'].includes(s.quarter);
+ const context=JSON.stringify([s.sport||'nfl',a.code,h.code,pos]);
+ const sameContext=scDownPrevious?.context===context;
+ const priorNumber=sameContext?scDownPrevious.number:0;
+ scDownPrevious={context,number:eligible?number:0};
+ if(!eligible||!sameContext||number===1||/\bGOAL\b/i.test(down))cancelDownAnnouncement();
+ else if(priorNumber>0&&priorNumber!==number&&number>=2){
+  cancelDownAnnouncement();
+  scDownMessage=({2:'2ND DOWN',3:'3RD DOWN',4:'4TH DOWN'})[number];
+  scDownDeadline=now+5000;
+  scDownTimer=setTimeout(redrawDownAtExpiry,5000);
+ }
+ if(scDownMessage&&now>=scDownDeadline)cancelDownAnnouncement();
+ return scDownMessage||down;
+}
+
 function scTrack(s,d,a,h,pos,down,clock,pc,q){
  const now=performance.now();const event=JSON.stringify([!!s.flag,s.flagTeam,s.penaltyType,!!s.reviewActive,!!s.timeoutActive,s.timeoutSide,s.timeoutRemaining,!!s.fgActive,s.fgSide,s.fgYards]);
  const next={d,away:String(a.score??0),home:String(h.score??0),ac:a.code,hc:h.code,pos,down,clock,pc,q,event,td:s.touchdownActive?s.touchdownId:''};
@@ -586,6 +621,7 @@ window.drawNFL2026=function(s){
  const flagSlot=flagMode?' data-flag-slot="true"':'';
  const accent=s.reviewActive?'#c31e34':s.flag?'#f5cf37':s.timeoutActive?'#24527a':ball?hex(ball.bgColor):'#202730', fg=s.flag&&!s.reviewActive?'#171717':'#fff';
  const clock=s.clockHidden?'':s.clock||'15:00',q=s.quarter==='HALFTIME'?'HALF':s.quarter||'1ST',pc=s.playclockHidden?'':s.playclock||'40';
+ down=announcedDown(s,a,h,pos,down);
  const scNow=scTrack(s,d,a,h,pos,down,clock,pc,q);
  const key=JSON.stringify([d,s.sport,a,h,pos,down,clock,q,pc,s.scale,s.fgActive,s.fgYards,s.fgSide,s.flag,s.penaltyType,s.penaltyDisplay,s.penaltyYards,s.timeoutActive,s.timeoutRemaining,s.timeoutTeamName,s.reviewActive,s.flagTeam,s.touchdownId,s.touchdownActive,s.demo,loaded.has(a.logoUrl),loaded.has(h.logoUrl)]);if(key===prev)return;prev=key;
  mount.style.width=Math.max(65,Math.min(100,parseFloat(s.scale)||100))+'%';
