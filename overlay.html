@@ -1255,17 +1255,17 @@ function drawCBSComponent(s,a,h,ac,hc,accent,fg,flagMode,down,q,clock,pc,now){
  const teamPanel=(v,side,color)=>{
   const collegeName=s.sport==='cfb'?'<span class="sc-cbs-college-name" title="'+esc(v.name||v.code||'TEAM')+'">'+esc((v.rank?'#'+v.rank+' ':'')+((v.name||v.code||'TEAM').length>14?(v.code||'TEAM'):(v.name||v.code||'TEAM')).toUpperCase())+'</span>':'';
   const emblem='<div class="team-logo-container">'+logo(v)+collegeName+'</div>';
-  const score='<div class="score-container"><span class="team-score'+(String(v.score??0).length>2?' score-long':String(v.score??0).length>1?' score-double':'')+'" data-role="'+side+'-score"'+motion(side,'scScore',490)+'>'+esc(v.score??0)+'</span></div>';
+  const score='<div class="score-container"><span class="sc-cbs-score-pulse" aria-hidden="true"'+motion(side,'scCbsScoreLight',700)+'></span><span class="team-score'+(String(v.score??0).length>2?' score-long':String(v.score??0).length>1?' score-double':'')+'" data-role="'+side+'-score"'+motion(side,'scScore',490)+'>'+esc(v.score??0)+'</span></div>';
   const record='<span class="team-record" data-role="'+side+'-record"'+(v.recordHidden?' style="visibility:hidden"':'')+'>'+esc(v.record||'—')+'</span>';
   const ticks='<div class="timeouts" data-role="'+side+'-timeouts" aria-label="'+esc(v.code||'Team')+' timeouts remaining: '+num(v.timeoutCount,3)+'">'+Array.from({length:3},(_,i)=>'<span class="timeout-tick'+(i<num(v.timeoutCount,3)?' active':'')+'"></span>').join('')+'</div>';
-  return '<div class="team-panel '+(side==='away'?'bills-panel':'jets-panel')+'" style="--team-top:'+color+';--team-bottom:'+darkTeam(color)+'">'+(side==='away'?emblem+score:score+emblem)+'<div class="team-footer">'+(side==='away'?record+ticks:ticks+record)+'</div></div>';
+  return '<div class="team-panel '+(side==='away'?'bills-panel':'jets-panel')+'" style="--team-top:'+color+';--team-bottom:'+darkTeam(color)+'"><span class="sc-cbs-spotlight" aria-hidden="true"></span>'+(side==='away'?emblem+score:score+emblem)+'<div class="team-footer">'+(side==='away'?record+ticks:ticks+record)+'</div></div>';
  };
  const low=/^\d+$/.test(String(pc))&&Number(pc)<=5;
  const eventKind=s.reviewActive?'':s.flag?'flag':s.timeoutActive?'timeout':s.fgActive?'fg':s.demo?'demo':'';
  const event=eventKind==='flag'?(s.penaltyType?'FLAG · '+(s[s.flagTeam]?.code||'')+' · '+(s.penaltyDisplay||s.penaltyType)+' '+(s.penaltyYards||''):'FLAG · '+(s[s.flagTeam]?.code||'PENALTY')):eventKind==='timeout'?'TIMEOUT · '+(s.timeoutTeamName||s[s.timeoutSide]?.code||'')+' · '+(s.timeoutRemaining||''):eventKind==='fg'?(s[s.fgSide]?.code||'')+' · '+(s.fgYards||'—')+' YARD ATTEMPT':eventKind==='demo'?'OPEN CONTROLLER TO SYNC A GAME':'';
  const callout=event?'<div class="sc-cbs-callout '+(['flag','fg'].includes(eventKind)?'raised':'lower')+(eventKind==='flag'?' yellow':'')+'" data-sc-callout="true"'+motion('event','scEvent',650)+'>'+esc(event.toUpperCase())+'</div>':'';
- const center='<div class="center-panel"><div class="top-row'+(flagMode?' flagged':'')+'"'+(flagMode?' data-flag-slot="true"':'')+' style="--down-top:'+downTop+';--down-bottom:'+darkDown(accent)+';--down-fg:'+fg+'"><span class="down-distance'+(down.length>11?' down-long':'')+'" data-role="down-distance"'+motion('down','scDown',430)+'>'+ordinal(down)+'</span></div><div class="bottom-row"><span class="quarter'+(q.length>3?' quarter-long':'')+'" data-role="quarter">'+ordinal(q)+'</span><span class="divider" aria-hidden="true"></span><span class="game-clock" data-role="game-clock">'+esc(clock)+'</span><div class="play-clock-box'+(low?' low':'')+'"'+(!pc?' style="visibility:hidden"':'')+'><span class="play-clock" data-role="play-clock">'+esc(pc)+'</span></div></div></div>';
- mount.innerHTML='<div class="sc-cbs-frame'+(s.sport==='cfb'?' college-match':'')+'" data-layout="sportscast-wide">'+callout+'<div class="cbs-scorebug" role="img" aria-label="'+esc('Sportscast scoreboard '+a.code+' '+(a.score??0)+' '+h.code+' '+(h.score??0))+'">'+teamPanel(a,'away',ac)+center+teamPanel(h,'home',hc)+'</div></div>';
+ const center='<div class="center-panel"><div class="top-row'+(flagMode?' flagged':'')+'"'+(flagMode?' data-flag-slot="true"':'')+' style="--down-top:'+downTop+';--down-bottom:'+darkDown(accent)+';--down-fg:'+fg+'"><span class="sc-cbs-spotlight" aria-hidden="true"></span><span class="down-distance'+(down.length>11?' down-long':'')+'" data-role="down-distance"'+motion('down','scDown',430)+'>'+ordinal(down)+'</span></div><div class="bottom-row"><span class="quarter'+(q.length>3?' quarter-long':'')+'" data-role="quarter">'+ordinal(q)+'</span><span class="divider" aria-hidden="true"></span><span class="game-clock" data-role="game-clock">'+esc(clock)+'</span><div class="play-clock-box'+(low?' low':'')+'"'+(!pc?' style="visibility:hidden"':'')+'><span class="play-clock" data-role="play-clock">'+esc(pc)+'</span></div></div></div>';
+ mount.innerHTML='<div class="sc-cbs-frame'+(s.sport==='cfb'?' college-match':'')+'" data-layout="sportscast-wide" style="--cbs-sweep-delay:'+(-((now-scEpoch)%7800))+'ms">'+callout+'<div class="cbs-scorebug" role="img" aria-label="'+esc('Sportscast scoreboard '+a.code+' '+(a.score??0)+' '+h.code+' '+(h.score??0))+'">'+teamPanel(a,'away',ac)+center+teamPanel(h,'home',hc)+'</div></div>';
  sizeCBS();
 }
 let cbsResizeObserver;
@@ -1667,5 +1667,77 @@ for(const id of ['nn-cfb-away-score','nn-cfb-home-score','nn-cfb-clock','nn-cfb-
 #nfl-night #nfl26-render .college-match .team-logo-container .team-logo{height:47px;max-width:86px;width:86px;max-height:47px;}
 #nfl-night #nfl26-render .college-match .sc-cbs-college-name{display:block;font:900 10px/11px Roboto,Arial,sans-serif;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;text-align:center;text-shadow:0 1px 2px #0009}
 #nfl-night #nfl26-render .college-match .team-logo-fallback{font-size:22px;line-height:1.1}
+</style>
+<style>
+/* CBS-only lighting: genuinely translucent glass, layered stadium light, and moving specular reflection. */
+#nfl-night #nfl26-render .cbs-scorebug{isolation:isolate;border-color:#152b37b5;box-shadow:0 2px 6px #0006,0 0 1px #c8e0ee55}
+#nfl-night #nfl26-render .cbs-scorebug::after{
+ content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;z-index:5;
+ box-shadow:inset 0 1px 0 #e4f5ff82,inset 0 -1px 0 #020910a0,inset 1px 0 0 #b6d4e340,inset -1px 0 0 #b6d4e340;
+}
+#nfl-night #nfl26-render .cbs-scorebug .team-panel{
+ box-shadow:inset 0 1px 0 #ffffff38,inset 0 -2px 4px #0004;
+}
+#nfl-night #nfl26-render .cbs-scorebug .sc-cbs-spotlight{
+ position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;isolation:isolate;
+}
+#nfl-night #nfl26-render .cbs-scorebug .sc-cbs-spotlight::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse 81% 112% at 11% -20%,#e8f7ff94 0%,#b8dcff42 25%,#bbd9ff15 50%,transparent 74%),
+ radial-gradient(ellipse 65% 85% at 105% 110%,#d5ecff3a 0%,#a7d2ff10 43%,transparent 78%),
+ linear-gradient(180deg,#fff2 0%,#ffffff0b 14%,transparent 32%,#00000010 68%,#030e1b39 100%);
+ opacity:.92;
+}
+#nfl-night #nfl26-render .cbs-scorebug .jets-panel .sc-cbs-spotlight::before{
+ background:radial-gradient(ellipse 81% 112% at 89% -20%,#e8f7ff94 0%,#b8dcff42 25%,#bbd9ff15 50%,transparent 74%),
+ radial-gradient(ellipse 65% 85% at -5% 110%,#d5ecff3a 0%,#a7d2ff10 43%,transparent 78%),
+ linear-gradient(180deg,#fff2 0%,#ffffff0b 14%,transparent 32%,#00000010 68%,#030e1b39 100%);
+}
+#nfl-night #nfl26-render .cbs-scorebug .sc-cbs-spotlight::after{
+ content:"";position:absolute;top:-35%;bottom:-35%;width:95%;left:0;pointer-events:none;
+ background:linear-gradient(108deg,transparent 24%,#d9f1ff0f 35%,#eef8ff38 45%,#faffff72 49%,#ffffff3d 53%,#d9f1ff0b 64%,transparent 76%);
+ transform:translateX(-120%);opacity:0;
+ animation:scCbsSpotlightSweep 7.8s linear var(--cbs-sweep-delay,0ms) infinite;
+}
+#nfl-night #nfl26-render .cbs-scorebug .jets-panel .sc-cbs-spotlight::after{
+ animation-delay:calc(var(--cbs-sweep-delay,0ms) - 650ms);
+}
+#nfl-night #nfl26-render .cbs-scorebug .center-panel .top-row:not(.flagged) .sc-cbs-spotlight::before{
+ background:radial-gradient(ellipse 65% 135% at 50% -42%,#ecf6ff75 0%,#dceeff22 48%,transparent 82%),linear-gradient(180deg,#ffffff16,transparent 55%,#0710192c);
+}
+#nfl-night #nfl26-render .cbs-scorebug .center-panel .top-row .sc-cbs-spotlight::after{
+ animation-delay:calc(var(--cbs-sweep-delay,0ms) - 325ms);
+}
+#nfl-night #nfl26-render .cbs-scorebug .center-panel .top-row.flagged .sc-cbs-spotlight{display:none}
+#nfl-night #nfl26-render .cbs-scorebug .team-logo-container,#nfl-night #nfl26-render .cbs-scorebug .down-distance{z-index:2}
+#nfl-night #nfl26-render .cbs-scorebug .team-logo{
+ filter:drop-shadow(0 0 1px #e9f7ff60) drop-shadow(0 2px 2px #020b14c0);
+}
+#nfl-night #nfl26-render .cbs-scorebug .team-score{
+ text-shadow:0 1px 0 #c7d8e5a0,0 3px 4px #02071491,0 0 4px #f0f8ff24;
+}
+#nfl-night #nfl26-render .cbs-scorebug .down-distance{text-shadow:0 1px 3px #06121bc0}
+#nfl-night #nfl26-render .cbs-scorebug .flagged .down-distance{text-shadow:none}
+#nfl-night #nfl26-render .cbs-scorebug .bottom-row{
+ background:linear-gradient(180deg,#1d2630f7 0%,#080f15f5 20%,#02070bf7 68%,#101922ee 100%);
+ box-shadow:inset 0 1px 0 #ffffff18,inset 0 -1px 0 #ffffff11;
+}
+#nfl-night #nfl26-render .cbs-scorebug .sc-cbs-score-pulse{
+ position:absolute;inset:-9px -10px;z-index:0;opacity:0;pointer-events:none;
+ background:radial-gradient(ellipse at center,#effaff8c 0%,#b6ddff36 34%,transparent 70%);
+}
+#nfl-night #nfl26-render .cbs-scorebug .team-score{position:relative;z-index:1}
+@keyframes scCbsSpotlightSweep{
+ 0%,6%{transform:translateX(-120%);opacity:0}
+ 12%{opacity:.65}
+ 23%{opacity:.4}
+ 32%{transform:translateX(125%);opacity:0}
+ 100%{transform:translateX(125%);opacity:0}
+}
+@keyframes scCbsScoreLight{0%{opacity:0;transform:scale(.8)}28%{opacity:.84;transform:scale(1.08)}100%{opacity:0;transform:scale(1.22)}}
+@media(prefers-reduced-motion:reduce){
+ #nfl-night #nfl26-render .cbs-scorebug .sc-cbs-spotlight::after{animation:none;opacity:0}
+ #nfl-night #nfl26-render .cbs-scorebug .sc-cbs-score-pulse{animation:none!important;opacity:0}
+}
 </style>
 </body></html>
