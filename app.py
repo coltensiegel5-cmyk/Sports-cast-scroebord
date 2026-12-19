@@ -17,6 +17,40 @@ import stats_backend
 
 HERE = Path(__file__).resolve().parent
 
+
+# The browser normally reads logo alpha via CORS. A fixed-host, PNG-only
+# fallback permits the same size measurement if the provider denies CORS.
+CBS_LOGO_CACHE = {}
+CBS_LOGO_LOCK = threading.RLock()
+CBS_LOGO_SLOTS = threading.BoundedSemaphore(6)
+def _cbs_logo_probe(asset):
+    import re, urllib.request
+    if not re.fullmatch(r'/(?:i/teamlogos/(?:nfl|ncaa)/(?:200|500)/(?:dark/)?[A-Za-z0-9]{1,12}|guid/[A-Fa-f0-9-]{12,40}/logos/default)\.png', asset):
+        raise ValueError("Unsupported logo asset")
+    now = time.monotonic()
+    with CBS_LOGO_LOCK:
+        hit = CBS_LOGO_CACHE.get(asset)
+        if hit and now-hit[0] < 86400: return hit[1]
+    if not CBS_LOGO_SLOTS.acquire(blocking=False):
+        raise RuntimeError("Logo sizing is busy")
+    try:
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, headers, newurl):
+                return None
+        opener = urllib.request.build_opener(NoRedirect())
+        req = urllib.request.Request('https://a.espncdn.com'+asset, headers={'User-Agent':'SportscastStudio/2.0','Accept':'image/png'})
+        with opener.open(req, timeout=4) as res:
+            data = res.read(1024*1024+1)
+        if len(data)>1024*1024 or not data.startswith(b'\x89PNG\r\n\x1a\n'):
+            raise ValueError("Invalid logo image")
+        with CBS_LOGO_LOCK:
+            if len(CBS_LOGO_CACHE)>=48:
+                CBS_LOGO_CACHE.pop(next(iter(CBS_LOGO_CACHE)),None)
+            CBS_LOGO_CACHE[asset] = (now,data)
+        return data
+    finally:
+        CBS_LOGO_SLOTS.release()
+
 # ESPN currently exposes Division I college-football team catalogs and game records.
 # Cache to prevent slow repeated requests and gracefully retain the list if ESPN is unavailable.
 COLLEGE_CACHE = {'teams': [], 'time': 0}
@@ -325,6 +359,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.respond(json.dumps({'error':str(exc)}),400 if isinstance(exc,ValueError) else 503,'application/json; charset=utf-8')
         if path == '/health':
             return self.respond('ok', ctype='text/plain; charset=utf-8')
+        if path == '/api/cbs-logo-probe':
+            try:
+                asset = urllib.parse.parse_qs(query).get('asset',[''])[0]
+                return self.respond(_cbs_logo_probe(asset),ctype='image/png')
+            except (ValueError, OSError, RuntimeError):
+                return self.respond('Logo sizing unavailable',404,'text/plain; charset=utf-8')
         if path == '/api/college-teams':
             result = _college_catalog(force='refresh=1' in query)
             return self.respond(json.dumps(result), ctype='application/json; charset=utf-8')
