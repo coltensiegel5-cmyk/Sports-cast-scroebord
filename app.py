@@ -22,8 +22,43 @@ HERE = Path(__file__).resolve().parent
 COLLEGE_CACHE = {'teams': [], 'time': 0}
 COLLEGE_LOCK = threading.RLock()
 # FBS fallback names (records intentionally unavailable rather than invented).
-CFB_FALLBACK_NAMES = """Air Force|Akron|Alabama|Appalachian State|Arizona|Arizona State|Arkansas|Arkansas State|Army|Auburn|Ball State|Baylor|Boise State|Boston College|Bowling Green|Buffalo|BYU|California|Central Michigan|Charlotte|Cincinnati|Clemson|Coastal Carolina|Colorado|Colorado State|Connecticut|Duke|East Carolina|Eastern Michigan|FIU|Florida|Florida Atlantic|Florida State|Fresno State|Georgia|Georgia Southern|Georgia State|Georgia Tech|Hawaii|Houston|Illinois|Indiana|Iowa|Iowa State|Jacksonville State|James Madison|Kansas|Kansas State|Kennesaw State|Kent State|Kentucky|Liberty|Louisiana|Louisiana Tech|Louisville|LSU|Marshall|Maryland|Memphis|Miami (FL)|Miami (OH)|Michigan|Michigan State|Middle Tennessee|Minnesota|Mississippi State|Missouri|Missouri State|Navy|NC State|Nebraska|Nevada|New Mexico|New Mexico State|North Carolina|North Texas|Northern Illinois|Northwestern|Notre Dame|Ohio|Ohio State|Oklahoma|Oklahoma State|Old Dominion|Ole Miss|Oregon|Oregon State|Penn State|Pittsburgh|Purdue|Rice|Rutgers|Sam Houston|San Diego State|San Jose State|SMU|South Alabama|South Carolina|South Florida|Southern Miss|Stanford|Syracuse|TCU|Temple|Tennessee|Texas|Texas A&M|Texas State|Texas Tech|Toledo|Troy|Tulane|Tulsa|UAB|UCF|UCLA|UMass|UNLV|USC|Utah|Utah State|UTEP|UTSA|Vanderbilt|Virginia|Virginia Tech|Wake Forest|Washington|Washington State|West Virginia|Western Kentucky|Western Michigan|Wisconsin|Wyoming|Delaware""".split('|')
-CFB_SEED_IDS = {'Purdue':('PUR','2509','CEB888','000000'),'Boise State':('BSU','68','0033A0','D64309'),'Oregon':('ORE','2483','007030','FEE123'),'Indiana':('IND','84','990000','EEEDDD'),'Tennessee':('TENN','2633','FF8200','FFFFFF'),'Alabama':('BAMA','333','9E1B32','FFFFFF'),'Georgia':('UGA','61','BA0C2F','000000'),'Ohio State':('OSU','194','BB0000','666666'),'Michigan':('MICH','130','00274C','FFCB05'),'Penn State':('PSU','213','041E42','FFFFFF'),'Texas':('TEX','251','BF5700','FFFFFF'),'Notre Dame':('ND','87','0C2340','C99700'),'Clemson':('CLEM','228','F56600','522D80'),'Oklahoma':('OU','201','841617','FFFFFF'),'LSU':('LSU','99','461D7C','FDD023'),'Miami (FL)':('MIAMI','2390','F47321','005030'),'USC':('USC','30','990000','FFC72C'),'UCLA':('UCLA','26','2D68C4','F2A900'),'Washington':('WASH','264','4B2E83','B7A57A'),'BYU':('BYU','252','002E5D','FFFFFF'),'Florida':('FLA','57','0021A5','FA4616'),'Florida State':('FSU','52','782F40','CEB888'),'Auburn':('AUB','2','0C2340','E87722'),'Nebraska':('NEB','158','E41C38','FFFFFF'),'Iowa':('IOWA','2294','000000','FFCD00'),'Wisconsin':('WIS','275','C5050C','FFFFFF'),'Northwestern':('NW','77','4E2A84','FFFFFF')}
+CFB_FALLBACK_NAMES = """Air Force|Akron|Alabama|Appalachian State|Arizona|Arizona State|Arkansas|Arkansas State|Army|Auburn|Ball State|Baylor|Boise State|Boston College|Bowling Green|Buffalo|BYU|California|Central Michigan|Charlotte|Cincinnati|Clemson|Coastal Carolina|Colorado|Colorado State|Connecticut|Duke|East Carolina|Eastern Michigan|FIU|Florida|Florida Atlantic|Florida State|Fresno State|Georgia|Georgia Southern|Georgia State|Georgia Tech|Hawaii|Houston|Illinois|Indiana|Iowa|Iowa State|Jacksonville State|James Madison|Kansas|Kansas State|Kennesaw State|Kent State|Kentucky|Liberty|Louisiana|Louisiana Tech|Louisville|LSU|Marshall|Maryland|Memphis|Miami (FL)|Miami (OH)|Michigan|Michigan State|Middle Tennessee|Minnesota|Mississippi State|Missouri|Missouri State|Navy|NC State|Nebraska|Nevada|New Mexico|New Mexico State|North Carolina|North Texas|Northern Illinois|Northwestern|Notre Dame|Ohio|Ohio State|Oklahoma|Oklahoma State|Old Dominion|Ole Miss|Oregon|Oregon State|Penn State|Pittsburgh|Purdue|Rice|Rutgers|Sam Houston|San Diego State|San Jose State|SMU|South Alabama|South Carolina|South Florida|Southern Miss|Stanford|Syracuse|TCU|Temple|Tennessee|Texas|Texas A&M|Texas State|Texas Tech|Toledo|Troy|Tulane|Tulsa|UAB|UCF|UCLA|UMass|UNLV|USC|Utah|Utah State|UTEP|UTSA|Vanderbilt|Virginia|Virginia Tech|Wake Forest|Washington|Washington State|West Virginia|Western Kentucky|Western Michigan|Wisconsin|Wyoming|Delaware|UL Monroe""".split('|')
+CFB_SEED_IDS = {'Air Force': ('AFA', '2005', '21496F', 'E5EBF5'), 'Akron': ('AKR', '2006', '21496F', 'E5EBF5'), 'Alabama': ('BAMA', '333', '9E1B32', 'FFFFFF'), 'Appalachian State': ('APP', '2026', '21496F', 'E5EBF5'), 'Arizona': ('ARIZ', '12', '21496F', 'E5EBF5'), 'Arizona State': ('ASU', '9', '21496F', 'E5EBF5'), 'Arkansas': ('ARK', '8', '21496F', 'E5EBF5'), 'Arkansas State': ('ARST', '2032', '21496F', 'E5EBF5'), 'Army': ('ARMY', '349', '21496F', 'E5EBF5'), 'Auburn': ('AUB', '2', '0C2340', 'E87722'), 'Ball State': ('BALL', '2050', '21496F', 'E5EBF5'), 'Baylor': ('BAY', '239', '21496F', 'E5EBF5'), 'Boise State': ('BSU', '68', '0033A0', 'D64309'), 'Boston College': ('BC', '103', '21496F', 'E5EBF5'), 'Bowling Green': ('BGSU', '189', '21496F', 'E5EBF5'), 'Buffalo': ('BUF', '2084', '21496F', 'E5EBF5'), 'BYU': ('BYU', '252', '002E5D', 'FFFFFF'), 'California': ('CAL', '25', '21496F', 'E5EBF5'), 'Central Michigan': ('CMU', '2117', '21496F', 'E5EBF5'), 'Charlotte': ('CLT', '2429', '21496F', 'E5EBF5'), 'Cincinnati': ('CIN', '2132', '21496F', 'E5EBF5'), 'Clemson': ('CLEM', '228', 'F56600', '522D80'), 'Coastal Carolina': ('CCU', '324', '21496F', 'E5EBF5'), 'Colorado': ('COLO', '38', '21496F', 'E5EBF5'), 'Colorado State': ('CSU', '36', '21496F', 'E5EBF5'), 'Connecticut': ('CONN', '41', '21496F', 'E5EBF5'), 'Duke': ('DUKE', '150', '21496F', 'E5EBF5'), 'East Carolina': ('ECU', '151', '21496F', 'E5EBF5'), 'Eastern Michigan': ('EMU', '2199', '21496F', 'E5EBF5'), 'FIU': ('FIU', '2229', '21496F', 'E5EBF5'), 'Florida': ('FLA', '57', '0021A5', 'FA4616'), 'Florida Atlantic': ('FAU', '2226', '21496F', 'E5EBF5'), 'Florida State': ('FSU', '52', '782F40', 'CEB888'), 'Fresno State': ('FRES', '278', '21496F', 'E5EBF5'), 'Georgia': ('UGA', '61', 'BA0C2F', '000000'), 'Georgia Southern': ('GASO', '290', '21496F', 'E5EBF5'), 'Georgia State': ('GAST', '2247', '21496F', 'E5EBF5'), 'Georgia Tech': ('GT', '59', '21496F', 'E5EBF5'), 'Hawaii': ('HAW', '62', '21496F', 'E5EBF5'), 'Houston': ('HOU', '248', '21496F', 'E5EBF5'), 'Illinois': ('ILL', '356', '21496F', 'E5EBF5'), 'Indiana': ('IND', '84', '990000', 'EEEDDD'), 'Iowa': ('IOWA', '2294', '000000', 'FFCD00'), 'Iowa State': ('ISU', '66', '21496F', 'E5EBF5'), 'Jacksonville State': ('JVST', '55', '21496F', 'E5EBF5'), 'James Madison': ('JMU', '256', '21496F', 'E5EBF5'), 'Kansas': ('KU', '2305', '21496F', 'E5EBF5'), 'Kansas State': ('KSU', '2306', '21496F', 'E5EBF5'), 'Kennesaw State': ('KENN', '338', '21496F', 'E5EBF5'), 'Kent State': ('KENT', '2309', '21496F', 'E5EBF5'), 'Kentucky': ('UK', '96', '21496F', 'E5EBF5'), 'Liberty': ('LIB', '2335', '21496F', 'E5EBF5'), 'Louisiana': ('UL', '309', '21496F', 'E5EBF5'), 'Louisiana Tech': ('LT', '2348', '21496F', 'E5EBF5'), 'Louisville': ('LOU', '97', '21496F', 'E5EBF5'), 'LSU': ('LSU', '99', '461D7C', 'FDD023'), 'Marshall': ('MRSH', '276', '21496F', 'E5EBF5'), 'Maryland': ('MD', '120', '21496F', 'E5EBF5'), 'Memphis': ('MEM', '235', '21496F', 'E5EBF5'), 'Miami (FL)': ('MIAMI', '2390', 'F47321', '005030'), 'Miami (OH)': ('MOH', '193', '21496F', 'E5EBF5'), 'Michigan': ('MICH', '130', '00274C', 'FFCB05'), 'Michigan State': ('MSU', '127', '21496F', 'E5EBF5'), 'Middle Tennessee': ('MTSU', '2393', '21496F', 'E5EBF5'), 'Minnesota': ('MINN', '135', '21496F', 'E5EBF5'), 'Mississippi State': ('MSST', '344', '21496F', 'E5EBF5'), 'Missouri': ('MIZ', '142', '21496F', 'E5EBF5'), 'Missouri State': ('MOST', '2623', '21496F', 'E5EBF5'), 'Navy': ('NAVY', '2426', '21496F', 'E5EBF5'), 'NC State': ('NCSU', '152', '21496F', 'E5EBF5'), 'Nebraska': ('NEB', '158', 'E41C38', 'FFFFFF'), 'Nevada': ('NEV', '2440', '21496F', 'E5EBF5'), 'New Mexico': ('UNM', '167', '21496F', 'E5EBF5'), 'New Mexico State': ('NMSU', '166', '21496F', 'E5EBF5'), 'North Carolina': ('UNC', '153', '21496F', 'E5EBF5'), 'North Texas': ('UNT', '249', '21496F', 'E5EBF5'), 'Northern Illinois': ('NIU', '2459', '21496F', 'E5EBF5'), 'Northwestern': ('NW', '77', '4E2A84', 'FFFFFF'), 'Notre Dame': ('ND', '87', '0C2340', 'C99700'), 'Ohio': ('OHIO', '195', '21496F', 'E5EBF5'), 'Ohio State': ('OSU', '194', 'BB0000', '666666'), 'Oklahoma': ('OU', '201', '841617', 'FFFFFF'), 'Oklahoma State': ('OKST', '197', '21496F', 'E5EBF5'), 'Old Dominion': ('ODU', '295', '21496F', 'E5EBF5'), 'Ole Miss': ('MISS', '145', '21496F', 'E5EBF5'), 'Oregon': ('ORE', '2483', '007030', 'FEE123'), 'Oregon State': ('ORST', '204', '21496F', 'E5EBF5'), 'Penn State': ('PSU', '213', '041E42', 'FFFFFF'), 'Pittsburgh': ('PITT', '221', '21496F', 'E5EBF5'), 'Purdue': ('PUR', '2509', 'CEB888', '000000'), 'Rice': ('RICE', '242', '21496F', 'E5EBF5'), 'Rutgers': ('RUTG', '164', '21496F', 'E5EBF5'), 'Sam Houston': ('SHSU', '2534', '21496F', 'E5EBF5'), 'San Diego State': ('SDSU', '21', '21496F', 'E5EBF5'), 'San Jose State': ('SJSU', '23', '21496F', 'E5EBF5'), 'SMU': ('SMU', '2567', '21496F', 'E5EBF5'), 'South Alabama': ('USA', '6', '21496F', 'E5EBF5'), 'South Carolina': ('SC', '2579', '21496F', 'E5EBF5'), 'South Florida': ('USF', '58', '21496F', 'E5EBF5'), 'Southern Miss': ('USM', '2572', '21496F', 'E5EBF5'), 'Stanford': ('STAN', '24', '21496F', 'E5EBF5'), 'Syracuse': ('SYR', '183', '21496F', 'E5EBF5'), 'TCU': ('TCU', '2628', '21496F', 'E5EBF5'), 'Temple': ('TEM', '218', '21496F', 'E5EBF5'), 'Tennessee': ('TENN', '2633', 'FF8200', 'FFFFFF'), 'Texas': ('TEX', '251', 'BF5700', 'FFFFFF'), 'Texas A&M': ('TAM', '245', '21496F', 'E5EBF5'), 'Texas State': ('TXST', '326', '21496F', 'E5EBF5'), 'Texas Tech': ('TTU', '2641', '21496F', 'E5EBF5'), 'Toledo': ('TOL', '2649', '21496F', 'E5EBF5'), 'Troy': ('TROY', '2653', '21496F', 'E5EBF5'), 'Tulane': ('TULN', '2655', '21496F', 'E5EBF5'), 'Tulsa': ('TLSA', '202', '21496F', 'E5EBF5'), 'UAB': ('UAB', '5', '21496F', 'E5EBF5'), 'UCF': ('UCF', '2116', '21496F', 'E5EBF5'), 'UCLA': ('UCLA', '26', '2D68C4', 'F2A900'), 'UMass': ('MASS', '113', '21496F', 'E5EBF5'), 'UNLV': ('UNLV', '2439', '21496F', 'E5EBF5'), 'USC': ('USC', '30', '990000', 'FFC72C'), 'Utah': ('UTAH', '254', '21496F', 'E5EBF5'), 'Utah State': ('USU', '328', '21496F', 'E5EBF5'), 'UTEP': ('UTEP', '2638', '21496F', 'E5EBF5'), 'UTSA': ('UTSA', '2636', '21496F', 'E5EBF5'), 'Vanderbilt': ('VAN', '238', '21496F', 'E5EBF5'), 'Virginia': ('UVA', '258', '21496F', 'E5EBF5'), 'Virginia Tech': ('VT', '259', '21496F', 'E5EBF5'), 'Wake Forest': ('WAKE', '154', '21496F', 'E5EBF5'), 'Washington': ('WASH', '264', '4B2E83', 'B7A57A'), 'Washington State': ('WSU', '265', '21496F', 'E5EBF5'), 'West Virginia': ('WVU', '277', '21496F', 'E5EBF5'), 'Western Kentucky': ('WKU', '98', '21496F', 'E5EBF5'), 'Western Michigan': ('WMU', '2711', '21496F', 'E5EBF5'), 'Wisconsin': ('WIS', '275', 'C5050C', 'FFFFFF'), 'Wyoming': ('WYO', '2751', '21496F', 'E5EBF5'), 'Delaware': ('DEL', '48', '21496F', 'E5EBF5'), 'UL Monroe': ('ULM', '2433', '21496F', 'E5EBF5')}
+
+def _primary_college_logo(tid, logos=()):
+    # ESPN's regular full-color logo, not dark, alternate, or wordmark variants.
+    import re
+    tid = str(tid or "")
+    canonical = f"https://a.espncdn.com/i/teamlogos/ncaa/500/{tid}.png" if tid.isdigit() else ""
+    for item in logos or ():
+        if not isinstance(item, dict): continue
+        href = str(item.get("href", ""))
+        # Some schools use a GUID-based default mark instead of a numeric asset.
+        if re.fullmatch(r"https://a\.espncdn\.com/guid/[0-9a-fA-F-]+/logos/default\.png", href):
+            return href
+    return canonical
+
+def _normalize_college_logo(team):
+    import re, unicodedata
+    if not isinstance(team, dict): return
+    tid = str(team.get("teamId") or "")
+    url = str(team.get("logoUrl") or "")
+    match = re.fullmatch(r"https?://a\.espncdn\.com/i/teamlogos/ncaa/\d+/(?:dark/)?(\d+)\.png(?:\?.*)?", url)
+    if not tid.isdigit():
+        def key(v):
+            return "".join(c for c in unicodedata.normalize("NFKD",str(v)).casefold() if c.isalnum())
+        names = {key(n):str(v[1]) for n,v in CFB_SEED_IDS.items()}
+        names.update({key(n):names[key(m)] for n,m in {'App State': 'Appalachian State', 'UConn': 'Connecticut', 'Florida International': 'FIU', "Hawai'i": 'Hawaii', 'Massachusetts': 'UMass', 'Miami': 'Miami (FL)', 'San José State': 'San Jose State'}.items()})
+        tid = names.get(key(team.get("name","")), "")
+    if not tid.isdigit() and match: tid = match.group(1)
+    if tid.isdigit():
+        team["teamId"] = tid
+        # Keep the regular 200px fallback when the controller already tried the
+        # 500px version and selected the same primary mark at a smaller size.
+        if url == f"https://a.espncdn.com/i/teamlogos/ncaa/200/{tid}.png":
+            team["logoUrl"] = url
+        else:
+            team["logoUrl"] = _primary_college_logo(tid, [{"href":url}])
 
 def _college_fallback():
     import re
@@ -56,7 +91,7 @@ def _college_catalog(force=False):
         # Fetch Division I FBS/FCS catalogs, current-week records and conference standings in parallel.
         year = time.gmtime().tm_year if time.gmtime().tm_mon >= 2 else time.gmtime().tm_year-1
         paths = {
-            f'teams{g}': f'/apis/site/v2/sports/football/college-football/teams?groups={g}&limit=500'
+            f'teams{g}': f'/apis/site/v2/sports/football/college-football/teams?groups={g}&limit=1000'
             for g in (80,81)
         }
         paths.update({f'games{g}':f'/apis/site/v2/sports/football/college-football/scoreboard?groups={g}&limit=500' for g in (80,81)})
@@ -88,8 +123,7 @@ def _college_catalog(force=False):
                     if not re.fullmatch('[0-9A-Fa-f]{6}',color):color='21496F'
                     if not re.fullmatch('[0-9A-Fa-f]{6}',trim):trim='E5EBF5'
                     abbr=re.sub('[^A-Z0-9]','',str(t.get('abbreviation') or name[:4]).upper())[:8] or str(tid)
-                    logo=next((x.get('href') for x in (t.get('logos') or []) if isinstance(x,dict) and str(x.get('href','')).startswith('https://') and 'espn' in str(x.get('href'))),None)
-                    if not logo:logo=f'https://a.espncdn.com/i/teamlogos/ncaa/500/{tid}.png'
+                    logo=_primary_college_logo(tid,t.get('logos'))
                     entries[tid]={'code':abbr,'abbr':abbr,'name':name,'id':tid,'bg':'#'+color,'trim':'#'+trim,'record':'','logo':logo}
         records={}
         ranks={}
@@ -146,7 +180,7 @@ def _college_catalog(force=False):
             # The ESPN catalogs may omit a team due to API outages or pagination.
             known={x['name'].casefold() for x in entries.values()}
             known_ids=set(entries)
-            rows=list(entries.values())+[x for x in fallback if x['name'].casefold() not in known and (not x['id'] or x['id'] not in known_ids)]
+            rows=list(entries.values())+[x for x in fallback if x['id'] not in known_ids]
         else:rows=fallback
         # Reserve Purdue's stable code before resolving abbreviation collisions.
         rows.sort(key=lambda t: t['id']!='2509')
@@ -182,6 +216,8 @@ def _load_saved_state():
             return None
         value['design'] = 'fox' if value.get('design') == 'fox' else 'cbs'
         value['cfbDesign'] = value['design']
+        if value.get('sport') == 'cfb':
+            for side in ('away','home'): _normalize_college_logo(value[side])
         return value
     except (OSError,ValueError,TypeError):
         return None
@@ -354,7 +390,7 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(data, dict) or not isinstance(data.get('away'), dict) or not isinstance(data.get('home'), dict):
                 raise ValueError('invalid scoreboard state')
             # Allow only data fields needed by our overlay.
-            fields = ('code', 'name', 'rank', 'bgColor', 'trimColor', 'record', 'score', 'logoUrl', 'logoHidden', 'recordHidden', 'wingBg', 'wingBorder', 'tabHidden', 'tabBg', 'tabBorder', 'tabText', 'tabTextColor', 'timeoutCount')
+            fields = ('code', 'name', 'teamId', 'rank', 'bgColor', 'trimColor', 'record', 'score', 'logoUrl', 'logoHidden', 'recordHidden', 'wingBg', 'wingBorder', 'tabHidden', 'tabBg', 'tabBorder', 'tabText', 'tabTextColor', 'timeoutCount')
             cleaned = {}
             for side in ('away', 'home'):
                 d = data[side]
@@ -369,6 +405,8 @@ class Handler(BaseHTTPRequestHandler):
                 cleaned[k] = str(data.get(k, ''))[:40]
             cleaned['design'] = 'fox' if data.get('design') == 'fox' else 'cbs'
             cleaned['sport'] = 'cfb' if data.get('sport') == 'cfb' else 'nfl'
+            if cleaned['sport'] == 'cfb':
+                for side in ('away','home'): _normalize_college_logo(cleaned[side])
             cleaned['cfbDesign'] = cleaned['design']
             cleaned['reviewActive'] = bool(data.get('reviewActive', False))
             cleaned['cfbDown'] = str(data.get('cfbDown', '1ST & 10'))[:44]

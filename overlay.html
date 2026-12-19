@@ -1284,7 +1284,7 @@ function drawCBSComponent(s,a,h,ac,hc,accent,fg,flagMode,down,q,clock,pc,now){
   const code=String(v.code||'').toUpperCase();
   const url=typeof v.logoUrl==='string'&&/^https?:\/\//i.test(v.logoUrl)?v.logoUrl:'';
   watchLogo(url);
-  return loaded.has(url)?'<img class="team-logo" src="'+esc(url)+'" alt="'+esc(v.name||code)+'">':code==='BUF'?billsSvg:code==='NYJ'?jetsSvg:'<span class="team-logo-fallback">'+esc(code||'TEAM')+'</span>';
+  return loaded.has(url)?'<img class="team-logo" src="'+esc(url)+'" alt="'+esc(v.name||code)+'">':s.sport!=='cfb'&&code==='BUF'?billsSvg:s.sport!=='cfb'&&code==='NYJ'?jetsSvg:'<span class="team-logo-fallback">'+esc(code||'TEAM')+'</span>';
  };
  const ordinal=(v)=>{const m=String(v).toUpperCase().match(/^([1-4])(ST|ND|RD|TH)(.*)$/);return m?esc(m[1])+'<span class="ordinal-suffix">'+esc(m[2])+'</span>'+esc(m[3]):esc(String(v).toUpperCase())};
  const teamPanel=(v,side,color)=>{
