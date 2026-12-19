@@ -1799,4 +1799,17 @@ for(const id of ['nn-cfb-away-score','nn-cfb-home-score','nn-cfb-clock','nn-cfb-
 #nfl-night #nfl26-render .cbs-scorebug .sc-cbs-spotlight,
 #nfl-night #nfl26-render .cbs-scorebug .sc-cbs-score-pulse{display:none}
 </style>
+
+<style>
+img[src*="Tigerhawk-gold"], svg image[href*="Tigerhawk-gold"] {
+  filter: url(#sc-iowa-gold-alpha) !important;
+}
+</style>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none">
+  <defs>
+    <filter id="sc-iowa-gold-alpha" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+      <feColorMatrix type="matrix" values="0 0 0 0 1   0 0 0 0 .8039216   0 0 0 0 0   1 0 0 0 0"/>
+    </filter>
+  </defs>
+</svg>
 </body></html>
