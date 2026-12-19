@@ -1279,7 +1279,7 @@ function cbsLogoScale(bounds,college){
  const [w,h,fx,fy]=bounds;
  const boxW=college?86:89,boxH=college?47:77;
  const contain=Math.min(boxW/w,boxH/h);
- const maxW=college?78:81,maxH=college?39:51;
+ const maxW=college?84:87,maxH=college?45:57;
  return Math.min(1,maxW/(w*contain*fx),maxH/(h*contain*fy));
 }
 function watchCBSLogoBounds(url){
@@ -1306,7 +1306,7 @@ function watchCBSLogoBounds(url){
     if(pixels[(y*cv.width+x)*4+3]<32)continue;
     left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
    }
-   finish(right>=left&&bottom>=top?[w,h,(right-left+1)/cv.width,(bottom-top+1)/cv.height]:null);
+   finish(right>=left&&bottom>=top?[w,h,(right-left+1)/cv.width,(bottom-top+1)/cv.height,(left+right+1)/(2*cv.width),(top+bottom+1)/(2*cv.height)]:null);
   }catch{retry()}
  }
  let retried=false;
@@ -1324,8 +1324,12 @@ function watchCBSLogoBounds(url){
 }
 function cbsLogoFitStyle(url,college){
  watchCBSLogoBounds(url);
- const scale=cbsLogoScale(cbsLogoBounds.get(url),college);
- return scale<.995?' style="transform:scale('+scale.toFixed(4)+');transform-origin:center" data-cbs-logo-fit="'+scale.toFixed(4)+'"':'';
+ const bounds=cbsLogoBounds.get(url),scale=cbsLogoScale(bounds,college);
+ if(scale>=.995||!bounds)return '';
+ const [w,h,,,cx=.5,cy=.5]=bounds,contain=Math.min((college?86:89)/w,(college?47:77)/h);
+ // Center the actual mark so uneven transparent padding cannot clip it.
+ const dx=(.5-cx)*w*contain*scale,dy=(.5-cy)*h*contain*scale;
+ return ' style="transform:translate('+dx.toFixed(3)+'px,'+dy.toFixed(3)+'px) scale('+scale.toFixed(4)+');transform-origin:center" data-cbs-logo-fit="'+scale.toFixed(4)+'"';
 }
 
 // The supplied HTML/CSS component, with live state bound instead of sample numbers.

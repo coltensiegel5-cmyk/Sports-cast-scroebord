@@ -577,7 +577,7 @@ function cbsLogoScale(bounds,college){
  const [w,h,fx,fy]=bounds;
  const boxW=college?86:89,boxH=college?47:77;
  const contain=Math.min(boxW/w,boxH/h);
- const maxW=college?78:81,maxH=college?39:51;
+ const maxW=college?84:87,maxH=college?45:57;
  return Math.min(1,maxW/(w*contain*fx),maxH/(h*contain*fy));
 }
 function watchCBSLogoBounds(url){
@@ -604,7 +604,7 @@ function watchCBSLogoBounds(url){
     if(pixels[(y*cv.width+x)*4+3]<32)continue;
     left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
    }
-   finish(right>=left&&bottom>=top?[w,h,(right-left+1)/cv.width,(bottom-top+1)/cv.height]:null);
+   finish(right>=left&&bottom>=top?[w,h,(right-left+1)/cv.width,(bottom-top+1)/cv.height,(left+right+1)/(2*cv.width),(top+bottom+1)/(2*cv.height)]:null);
   }catch{retry()}
  }
  let retried=false;
@@ -622,8 +622,12 @@ function watchCBSLogoBounds(url){
 }
 function cbsLogoFitStyle(url,college){
  watchCBSLogoBounds(url);
- const scale=cbsLogoScale(cbsLogoBounds.get(url),college);
- return scale<.995?' style="transform:scale('+scale.toFixed(4)+');transform-origin:center" data-cbs-logo-fit="'+scale.toFixed(4)+'"':'';
+ const bounds=cbsLogoBounds.get(url),scale=cbsLogoScale(bounds,college);
+ if(scale>=.995||!bounds)return '';
+ const [w,h,,,cx=.5,cy=.5]=bounds,contain=Math.min((college?86:89)/w,(college?47:77)/h);
+ // Center the actual mark so uneven transparent padding cannot clip it.
+ const dx=(.5-cx)*w*contain*scale,dy=(.5-cy)*h*contain*scale;
+ return ' style="transform:translate('+dx.toFixed(3)+'px,'+dy.toFixed(3)+'px) scale('+scale.toFixed(4)+');transform-origin:center" data-cbs-logo-fit="'+scale.toFixed(4)+'"';
 }
 
 // The supplied HTML/CSS component, with live state bound instead of sample numbers.
@@ -1700,6 +1704,15 @@ for(const group of PENALTY_GROUPS){
 }
 const validHex=x=>typeof x==='string'&&/^#[0-9a-f]{6}$/i.test(x);
 try{const saved=JSON.parse(localStorage.getItem('scorestudio10-colors')||'{}');for(const code in saved){if(byCode.has(code)&&validHex(saved[code]?.bg)&&validHex(saved[code]?.trim))S.colors[code]=saved[code]}}catch(e){}
+// Restore Chicago's requested official navy once, preserving its trim and
+// every other color override. The color editor remains available afterward.
+try{
+ const flag='sportscast-bears-navy-official-v1';
+ if(localStorage.getItem(flag)!=='1'){
+  if(S.colors.CHI){S.colors.CHI.bg='#0B162A';localStorage.setItem('scorestudio10-colors',JSON.stringify(S.colors))}
+  localStorage.setItem(flag,'1');
+ }
+}catch(e){}
 try{const saved=JSON.parse(localStorage.getItem('scorestudio15-settings')||'{}');for(const k of Object.keys(defaults)){if(k==='size'&&Number.isFinite(Number(saved[k])))S.settings.size=Math.max(65,Math.min(100,Number(saved[k])));else if(k==='design'&&(['fox','cbs'].includes(saved[k])))S.settings.design=saved[k];else if(k!=='size'&&typeof saved[k]==='boolean')S.settings[k]=saved[k]}}catch(e){}
 function save(){try{localStorage.setItem(S.sport==='cfb'?'scorestudio-cfb-colors':'scorestudio10-colors',JSON.stringify(S.colors));localStorage.setItem('scorestudio15-settings',JSON.stringify(S.settings))}catch(e){}}
 /* Keep the currently selected game when the controller tab is closed or reopened.
