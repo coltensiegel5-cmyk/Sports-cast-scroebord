@@ -522,7 +522,10 @@ if __name__ == '__main__':
     url = f'http://127.0.0.1:{PORT}/control?key={urllib.parse.quote(EDIT_KEY)}'
     print('\n' + '='*55, flush=True)
     print('SPORTSCAST STUDIO — SCOREBOARD & OBS LINK', flush=True)
-    print('Controller (keep private): '+url, flush=True)
+    # Hosted controller codes are secrets: never put them in service logs.
+    print(f'Controller: http://127.0.0.1:{PORT}/control', flush=True)
+    if not os.environ.get('SPORTSCAST_CONTROL_KEY') and not os.environ.get('RENDER'):
+        print('Local controller (keep private): '+url, flush=True)
     print(f'OBS only: http://127.0.0.1:{PORT}/obs', flush=True)
     print('Keep this terminal open while using OBS.', flush=True)
     print('='*55+'\n', flush=True)
