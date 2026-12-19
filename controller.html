@@ -2592,11 +2592,18 @@ for(const id of ['nn-cfb-away-score','nn-cfb-home-score','nn-cfb-clock','nn-cfb-
 img[src*="Tigerhawk-gold"], svg image[href*="Tigerhawk-gold"] {
   filter: url(#sc-iowa-gold-alpha) !important;
 }
+img[src*="/ncaa/"][src*="/2294.png"], svg image[href*="/ncaa/"][href*="/2294.png"] {
+  filter: url(#sc-iowa-existing-gold) !important;
+}
 </style>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none">
   <defs>
     <filter id="sc-iowa-gold-alpha" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
       <feColorMatrix type="matrix" values="0 0 0 0 1   0 0 0 0 .8039216   0 0 0 0 0   1 0 0 0 0"/>
+    </filter>
+    <filter id="sc-iowa-existing-gold" color-interpolation-filters="sRGB" x="-10%" y="-10%" width="120%" height="120%">
+      <feFlood flood-color="#FFCD00" result="gold"/>
+      <feComposite in="gold" in2="SourceAlpha" operator="in"/>
     </filter>
   </defs>
 </svg>
