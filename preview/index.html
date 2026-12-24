@@ -1,0 +1,66 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bears vs. Packers | Shatter Sports</title>
+<style>
+@font-face{font-family:Barlow;src:url(display.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#030914;color:#fff8ed;font:32px Arial,sans-serif;overflow:hidden}main{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--scale));background:#051327 url(chicago.jpg) center/cover;isolation:isolate}
+article{height:100%;background:linear-gradient(100deg,#07173133 26%,#06152aff 26.1%);animation:show .4s ease-out}
+@keyframes show{from{opacity:.45;transform:translateX(26px)}}@media(prefers-reduced-motion:reduce){article{animation:none}}
+header,footer{padding:0 78px;display:flex;align-items:center;gap:38px;background:#031024;letter-spacing:1px;font:bold 29px Arial;height:116px;border-bottom:6px solid var(--c)}
+header b{font:52px Barlow;transform:skew(-10deg);margin-right:52px}b em{font-style:normal;color:#ff7037}header span{color:var(--c)}header small,footer b{margin-left:auto}header small{font-size:28px}h1{font:88px Barlow;margin:0;padding:0 78px;background:#0e2541;height:168px;display:flex;align-items:center;white-space:nowrap}
+section{display:flex;height:558px;align-items:center}
+aside{width:530px;text-align:center;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:16px;padding:0 18px}
+img{object-fit:contain;vertical-align:middle;filter:drop-shadow(0 2px 3px #0007)}
+p img{width:82px;height:82px}aside img{width:225px;height:207px;filter:drop-shadow(0 0 4px #fffa) drop-shadow(0 9px 11px #0008)}
+aside strong{font:175px/.99 Barlow;text-shadow:0 5px 14px #020912;transform:skew(-6deg)}
+aside span{font:32px Barlow;color:var(--c);background:#051328ee;padding:10px 17px}
+table{border-collapse:collapse;width:1275px;margin-left:35px;text-align:left;font:44px Barlow}
+td,th{padding:0 21px;height:91px;white-space:nowrap}th{font:bold 30px Arial;text-transform:uppercase;background:var(--c);color:#041227;height:62px}
+td{border-top:3px solid #06152a}tr{background:#132b48}tr:nth-child(odd){background:#0e213a}tr.focus{background:#703319}
+td img,th img{width:67px;height:64px;margin-right:17px}th img{height:52px}
+.dense td{height:62px;font-size:39px}.dense img{height:55px}
+p{height:142px;background:#051225f5;margin:0;padding:0 84px;font:39px/1.26 Arial;display:flex;align-items:center;gap:30px}p:before{content:"";background:var(--c);height:82px;width:10px;flex:none}
+footer{position:absolute;bottom:0;width:100%;height:96px;color:#c0d2e6;font:26px Arial;border:none;letter-spacing:0}footer b{font:36px Barlow;color:var(--c)}footer:after{content:'';position:absolute;left:0;bottom:0;background:var(--c);height:11px;width:var(--progress)}
+.cover{background:#04152b33}.match{display:flex;margin:56px 144px 0;align-items:center;background:#041329ef;height:252px;padding:0 68px 0 32px;border-left:17px solid currentColor;font:122px Barlow;gap:42px}
+.match img{height:226px;width:260px}.match span{margin-left:auto;color:#fff8ed}.when{text-align:center;margin:58px 0;font:53px Barlow;letter-spacing:2px;text-shadow:0 2px 7px #000}
+nav{position:fixed;bottom:4%;left:50%;transform:translateX(-50%);display:flex;max-width:98vw;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;background:#041227f7;border:1px solid #62708a;padding:10px;border-radius:12px;transition:opacity .2s;font:15px Arial}
+button,select{cursor:pointer;border:0;color:white;background:#243956;padding:11px;font:600 15px Arial;border-radius:5px}button:hover,#play{background:coral;color:#041327}select{max-width:200px}
+.hide nav:not(:hover){opacity:0;pointer-events:none}.hide{cursor:none}dialog{background:#07172e;color:white;border:1px solid #8694ad;font:20px Arial;max-width:90vw}a{display:block;color:#ffb780;margin:24px 4px}dialog::backdrop{background:#020913ba}
+</style>
+<main id="board"></main><nav><button id="prev">← Back</button><button id="play">Pause</button><button id="next">Next →</button><select id="jump" aria-label="Go to slide"></select><select id="pace" aria-label="Slide duration"><option value="90">90 sec</option><option value="12">12 sec</option><option value="30">30 sec</option><option value="60">60 sec</option><option value="120">120 sec</option></select><span id="clock"></span><button id="refs">Sources</button><button id="full">Fullscreen</button></nav><dialog id="links"><button onclick="this.parentElement.close()">Close</button><div></div></dialog>
+<script>
+const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),obs=params.has('obs');
+let pages,sources,i=0,remaining=90,playing=true,timer;
+function resize(){document.documentElement.style.setProperty('--scale',Math.min(innerWidth/1920,innerHeight/1080))}
+resize();onresize=resize;
+const logo=t=>'<img src="logos/'+t+'.png" alt="'+t.toUpperCase()+'" onerror="this.onerror=null;this.src=\'https://a.espncdn.com/i/teamlogos/nfl/500/'+t+'.png\'">';
+const team={Chicago:'chi','Green Bay':'gb',Detroit:'det',Minnesota:'min','San Francisco':'sf','New York Giants':'nyg',Carolina:'car',Seattle:'sea',Bears:'chi',Packers:'gb',Vikings:'min',Lions:'det'};
+const matchups={4:['chi','mia','mia'],14:['det','det','min'],15:['','chi','gb'],16:['gb','det','min'],17:['nyg','chi','gb'],18:['wsh','nyj','chi'],19:['chi','hou','det'],20:['gb','det','min'],22:['gb','det','min']};
+function label(){$('clock').textContent=remaining+'s';$('play').textContent=playing?'Pause':'Play'}
+function display(j){
+ i=(j+23)%23;let num=i+1,[sec,title,big,tag,cols,rows,note,refs,c]=pages[i];
+ let club=({2:'gb',4:'gb',8:'gb',9:'gb',17:'det',18:'min',19:'gb'})[num]||'chi';
+ let content='<header><b>SHATTER <em>SPORTS</em></b><span>'+sec+'</span><small>WEEK 16 &nbsp; / &nbsp; DEC 24, 2026</small></header>';
+ if(!i)content+='<div class="match" style="color:#ffd04c">'+logo('gb')+'GREEN BAY PACKERS<span>8–6</span></div><div class="match" style="color:#ff7037">'+logo('chi')+'CHICAGO BEARS<span>11–3</span></div><div class="when">PACKERS AT BEARS &nbsp; / &nbsp; SOLDIER FIELD &nbsp; / &nbsp; DEC 25 &nbsp; / &nbsp; NOON CT &nbsp; / &nbsp; NETFLIX</div>';
+ else{
+ const line=(r,k)=>'<tr class="'+((k>=0&&(r.includes('Chicago')||num===15&&k===1||[20,22].includes(num)&&k===2))?'focus':'')+'">'+r.map((s,b)=>{
+ const cell=k<0?'th':'td';let t=team[s];if(k>=0&&matchups[num]&&b===(num>=16?1:0))t=matchups[num][k];
+ return '<'+cell+' style="color:'+({Full:'#81f1c4',Absent:'#ff998a',Limited:'#ffde78'}[s]||'inherit')+'">'+(t?logo(t):'')+s+'</'+cell+'>'}).join('')+'</tr>';
+ content+='<h1 style="font-size:'+ (title.length>43?66:88)+'px">'+title+'</h1><section><aside>'+logo(club)+'<strong>'+big+'</strong><span>'+tag+'</span></aside><table class="'+(rows.length>4?'dense':'')+'">'+line(cols,-1)+rows.map(line).join('')+'</table></section><p>'+(num===12?'<span style="display:flex">'+logo('lar')+logo('gb')+'</span>':'')+note+'</p>';
+ }
+ $('board').innerHTML='<article class="'+(i?'':'cover')+'" style="--c:'+c+';--progress:'+num/23*100+'%">'+content+'<footer>'+refs.map(x=>sources[x][0]).join(' &nbsp; / &nbsp; ')+'<b>'+String(num).padStart(2,'0')+' / 23</b></footer></article>';
+ $('jump').value=i;remaining=+$('pace').value;label();
+}
+function wake(){document.body.classList.remove('hide');clearTimeout(timer);timer=setTimeout(()=>{if(!$('links').open)document.body.classList.add('hide')},2600)}
+async function init(){
+ [pages,sources]=await (await fetch('info.json')).json();
+ pages.forEach((p,k)=>$('jump').add(new Option((k+1)+' · '+p[1],k)));
+ $('jump').onchange=()=>display(+$('jump').value);$('prev').onclick=()=>display(i-1);$('next').onclick=()=>display(i+1);
+ $('play').onclick=()=>{playing=!playing;label()};$('pace').onchange=()=>display(i);
+ $('refs').onclick=()=>{playing=false;label();$('links').querySelector('div').innerHTML=pages[i][7].map(x=>'<a target="_blank" rel="noopener" href="'+sources[x][1]+'">'+sources[x][0]+' ↗</a>').join('');$('links').showModal()};
+ $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+ onkeydown=e=>{if($('links').open||e.target.tagName==='SELECT')return;let a={ArrowRight:'next',ArrowLeft:'prev',' ':'play',f:'full',s:'refs'}[e.key];if(a){e.preventDefault();$(a).click();if(!obs)wake()}};
+ display(Math.max(0,Math.min(22,(parseInt(params.get('slide'))||1)-1)));
+ if(obs){document.querySelector('nav').style.display='none';document.body.style.cursor='none'}else{onpointermove=wake;onpointerdown=wake;wake()}
+ setInterval(()=>{if(playing&&--remaining<=0)display(i+1);label()},1000);
+}
+init().catch(()=>{$('board').textContent='Could not load slides. Please refresh.'});
+</script></html>
