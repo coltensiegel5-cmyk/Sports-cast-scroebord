@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Chicago Bears Update | Shatter Sports</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#061328;color:#fff4dc;font:16px system-ui}main{width:min(96vw,1440px,calc((100dvh - 146px)*1.77778));margin:auto;min-width:min(94vw,480px)}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:70px}
+strong{font:italic 950 clamp(16px,2vw,25px) Arial;letter-spacing:-.8px}span{color:#ff6125}small{font:bold 12px monospace;letter-spacing:1.5px}
+section{position:relative;aspect-ratio:16/9;background:#020714;box-shadow:0 10px 42px #0006}
+video{width:100%;height:100%;display:block}
+button,a{font:700 14px system-ui;color:inherit;background:#152740;border:1px solid #344765;border-radius:6px;padding:10px 16px;text-decoration:none;cursor:pointer}
+button:hover,a:hover{border-color:#ff6125}#start{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);background:#ff6326;color:#07152b;border:0;white-space:nowrap;font-size:16px;padding:12px 26px}
+footer{justify-content:flex-start;flex-wrap:wrap}a:last-child{margin-left:auto}
+.obs main,.obs section{width:100%;height:100dvh;min-width:0;background:transparent;box-shadow:none}.obs header,.obs footer,[hidden]{display:none}.obs video{object-fit:contain}.obs video.done{visibility:hidden}
+@media(max-width:640px){footer{gap:6px}button,a{padding:9px;font-size:12px}small{font-size:10px}#start{font-size:13px;padding:7px 13px}}
+</style>
+<main><header><strong>SHATTER <span>SPORTS</span></strong><small>CHICAGO BEARS UPDATE</small></header>
+<section><video preload="auto" playsinline poster="poster.jpg" src="intro.mp4" aria-label="Chicago Bears Update intro"></video><button id="start">▶ Play with sound</button></section>
+<footer><button id="restart">↻ Replay</button><button id="full">Fullscreen</button><a href="intro.mp4" download="Shatter_Sports_Bears_Update.mp4">Download MP4</a><a href="?obs=1">OBS view ↗</a></footer></main>
+<script>
+const v=document.querySelector('video'),start=document.querySelector('#start'),obs=new URLSearchParams(location.search).has('obs');
+document.body.classList.toggle('obs',obs);
+function play(){v.classList.remove('done');v.currentTime=0;v.muted=false;v.volume=1;v.play().catch(()=>{start.hidden=false})}
+v.onplaying=()=>{start.hidden=true;v.controls=!obs};
+v.onended=()=>{v.controls=false;if(obs)v.classList.add('done');else{start.textContent='↻ Replay with sound';start.hidden=false}};
+v.onerror=()=>{start.hidden=false;start.textContent='Video unavailable · Reload';start.onclick=()=>location.reload()};
+start.onclick=document.querySelector('#restart').onclick=play;
+document.querySelector('#full').onclick=()=>{if(v.paused)play();if(v.requestFullscreen)v.requestFullscreen();else v.webkitEnterFullscreen()};
+if(obs){start.hidden=true;play()}
+</script></html>
