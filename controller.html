@@ -630,6 +630,27 @@ function cbsLogoFitStyle(url,college){
  return ' style="transform:translate('+dx.toFixed(3)+'px,'+dy.toFixed(3)+'px) scale('+scale.toFixed(4)+');transform-origin:center" data-cbs-logo-fit="'+scale.toFixed(4)+'"';
 }
 
+
+// Festive decoration only on Christmas Day 2026 in Eastern time.
+// Keep it local to the broadcast renderer so touchdown hiding still hides it.
+const SC_CHRISTMAS_START=Date.UTC(2026,11,25,5),SC_CHRISTMAS_END=Date.UTC(2026,11,26,5);
+const scChristmasToday=()=>Date.now()>=SC_CHRISTMAS_START&&Date.now()<SC_CHRISTMAS_END;
+if(scChristmasToday())setTimeout(()=>{
+ prev='';if(lastState)window.drawNFL2026(lastState);
+},SC_CHRISTMAS_END-Date.now()+10);
+function scChristmasLights(x,y,width,count){
+ const palette=['#ff4d48','#ffcf54','#54f5a0','#55baff','#ff75b7','#fff2bb'];
+ const step=width/count;
+ let wire='M0 1',bulbs='';
+ for(let i=0;i<count;i++){
+  const xx=i*step,mid=xx+step/2;
+  wire+=' Q'+mid.toFixed(2)+' 5 '+((i+1)*step).toFixed(2)+' 1';
+  const color=palette[i%palette.length],angle=i%3===0?-10:i%3===1?7:0;
+  bulbs+='<g transform="translate('+mid.toFixed(2)+' 3) rotate('+angle+')"><rect x="-2.6" y="0" width="5.2" height="4.1" rx="1" fill="#173e35" stroke="#0d251f" stroke-width=".55"/><g class="sc-holiday-bulb" style="--glow:'+color+';--delay:'+(-(i%9)*.41)+'s"><ellipse cx="0" cy="8.2" rx="6.2" ry="7" fill="'+color+'" opacity=".18"/><path d="M-2.2 3.5 C-4 5.2 -4.5 7.6 -3.8 10.2 C-2.9 13.3 2.9 13.3 3.8 10.2 C4.5 7.6 4 5.2 2.2 3.5Z" fill="'+color+'" stroke="#111b20" stroke-opacity=".45" stroke-width=".45"/><ellipse cx="-1.3" cy="6.4" rx=".9" ry="1.65" fill="#fff" opacity=".78" transform="rotate(16 -1.3 6.4)"/></g></g>';
+ }
+ return '<g class="sc-christmas-lights" transform="translate('+x+' '+y+')" aria-hidden="true" pointer-events="none"><path d="'+wire+'" fill="none" stroke="#102b25" stroke-width="2.25" stroke-linecap="round"/><path d="'+wire+'" fill="none" stroke="#4e7b61" stroke-width=".65" stroke-linecap="round"/>'+bulbs+'</g>';
+}
+
 // The supplied HTML/CSS component, with live state bound instead of sample numbers.
 function drawCBSComponent(s,a,h,ac,hc,accent,fg,flagMode,down,q,clock,pc,now){
  const shade=(v,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(v.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
@@ -660,7 +681,9 @@ function drawCBSComponent(s,a,h,ac,hc,accent,fg,flagMode,down,q,clock,pc,now){
  const event=eventKind==='flag'?(s.penaltyType?'FLAG · '+(s[s.flagTeam]?.code||'')+' · '+(s.penaltyDisplay||s.penaltyType)+' '+(s.penaltyYards||''):'FLAG · '+(s[s.flagTeam]?.code||'PENALTY')):eventKind==='timeout'?'TIMEOUT · '+(s.timeoutTeamName||s[s.timeoutSide]?.code||'')+' · '+(s.timeoutRemaining||''):eventKind==='fg'?(s[s.fgSide]?.code||'')+' · '+(s.fgYards||'—')+' YARD ATTEMPT':eventKind==='demo'?'OPEN CONTROLLER TO SYNC A GAME':'';
  const callout=event?'<div class="sc-cbs-callout '+(['flag','fg'].includes(eventKind)?'raised':'lower')+(eventKind==='flag'?' yellow':'')+'" data-sc-callout="true"'+motion('event','scEvent',650)+'>'+esc(event.toUpperCase())+'</div>':'';
  const center='<div class="center-panel"><div class="top-row'+(flagMode?' flagged':'')+'"'+(flagMode?' data-flag-slot="true"':'')+' style="--down-top:'+downTop+';--down-bottom:'+darkDown(accent)+';--down-fg:'+fg+'"><span class="sc-cbs-spotlight" aria-hidden="true"></span><span class="down-distance'+(down.length>11?' down-long':'')+'" data-role="down-distance"'+motion('down','scDown',430)+'>'+ordinal(down)+'</span></div><div class="bottom-row"><span class="quarter'+(q.length>3?' quarter-long':'')+'" data-role="quarter">'+ordinal(q)+'</span><span class="divider" aria-hidden="true"></span><span class="game-clock" data-role="game-clock">'+esc(clock)+'</span><div class="play-clock-box'+(low?' low':'')+'"'+(!pc?' style="visibility:hidden"':'')+'><span class="play-clock" data-role="play-clock">'+esc(pc)+'</span></div></div></div>';
- mount.innerHTML='<div class="sc-cbs-frame'+(s.sport==='cfb'?' college-match':'')+'" data-layout="sportscast-wide" style="--cbs-sweep-delay:'+(-((now-scEpoch)%7800))+'ms">'+callout+'<div class="cbs-scorebug" role="img" aria-label="'+esc('Sportscast scoreboard '+a.code+' '+(a.score??0)+' '+h.code+' '+(h.score??0))+'">'+teamPanel(a,'away',ac)+center+teamPanel(h,'home',hc)+'</div></div>';
+ const christmas=scChristmasToday();
+ const strand=christmas?'<svg class="sc-christmas-strand" width="544" height="18" viewBox="0 0 544 18" preserveAspectRatio="none" focusable="false" aria-hidden="true">'+scChristmasLights(4,0,536,24)+'</svg>':'';
+ mount.innerHTML='<div class="sc-cbs-frame'+(christmas?' sc-christmas-frame':'')+(s.sport==='cfb'?' college-match':'')+'" data-layout="sportscast-wide" style="--cbs-sweep-delay:'+(-((now-scEpoch)%7800))+'ms">'+callout+strand+'<div class="cbs-scorebug" role="img" aria-label="'+esc('Sportscast scoreboard '+a.code+' '+(a.score??0)+' '+h.code+' '+(h.score??0))+'">'+teamPanel(a,'away',ac)+center+teamPanel(h,'home',hc)+'</div></div>';
  sizeCBS();
 }
 let cbsResizeObserver;
@@ -668,7 +691,7 @@ function sizeCBS(){
  if(!mount||mount.dataset.renderer!=='cbs')return;
  const w=mount.clientWidth||548;
  const overlay=false;
- const ratio=Math.min(w/610, overlay?Math.max(.25,window.innerHeight*.98/122):Infinity);
+ const ratio=Math.min(w/610, overlay?Math.max(.25,window.innerHeight*.98/(scChristmasToday()?139:122)):Infinity);
  mount.style.setProperty('--sc-cbs-scale',String(Math.max(.25,ratio)));
 }
 window.drawNFL2026=function(s){
@@ -685,7 +708,8 @@ window.drawNFL2026=function(s){
  const clock=s.clockHidden?'':s.clock||'15:00',q=s.quarter==='HALFTIME'?'HALF':s.quarter||'1ST',pc=s.playclockHidden?'':s.playclock||'40';
  down=announcedDown(s,a,h,pos,down);
  const scNow=scTrack(s,d,a,h,pos,down,clock,pc,q);
- const key=JSON.stringify([d,s.sport,a,h,pos,down,clock,q,pc,s.scale,s.fgActive,s.fgYards,s.fgSide,s.flag,s.penaltyType,s.penaltyDisplay,s.penaltyYards,s.timeoutActive,s.timeoutRemaining,s.timeoutTeamName,s.reviewActive,s.flagTeam,s.touchdownId,s.touchdownActive,s.demo,loaded.has(a.logoUrl),loaded.has(h.logoUrl)]);if(key===prev)return;prev=key;
+ const christmas=scChristmasToday();
+ const key=JSON.stringify([christmas,d,s.sport,a,h,pos,down,clock,q,pc,s.scale,s.fgActive,s.fgYards,s.fgSide,s.flag,s.penaltyType,s.penaltyDisplay,s.penaltyYards,s.timeoutActive,s.timeoutRemaining,s.timeoutTeamName,s.reviewActive,s.flagTeam,s.touchdownId,s.touchdownActive,s.demo,loaded.has(a.logoUrl),loaded.has(h.logoUrl)]);if(key===prev)return;prev=key;
  mount.style.width=Math.max(65,Math.min(100,parseFloat(s.scale)||100))+'%';
  if(d==='cbs'){
   mount.dataset.renderer='cbs';
@@ -717,9 +741,11 @@ window.drawNFL2026=function(s){
  const scoreTop=8;
  // Penalty and field-goal strips sit 4 units above each design's tallest element.
  // Timeout/demo retain their prior lower position.
- const raised=eventKind==='flag'||eventKind==='fg', eventY=raised?scoreTop-28:(s.sport==='cfb'?190:169);
+ const raised=eventKind==='flag'||eventKind==='fg', eventY=raised?scoreTop-(christmas?46:28):(s.sport==='cfb'?190:169);
  if(event){g+=rect(180,eventY,540,24,eventKind==='flag'?'#e5c235':'#101827','rx="4" data-sc-callout="true"')+text(450,eventY+17,event.toUpperCase(),Math.min(15,Math.max(10,Math.floor(510/(event.length*.60)))),`fill="${eventKind==='flag'?'#101010':'#fff'}" data-sc-event="true"`)}
- mount.innerHTML=`<svg viewBox="${s.sport==='cfb'?'0 -28 900 250':'0 -28 900 228'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(d)} scoreboard ${esc(a.code)} ${esc(a.score)} ${esc(h.code)} ${esc(h.score)}"><defs>${defs}</defs><g font-family="Arial, Helvetica, sans-serif" font-weight="800" fill="#fff" style="font-variant-numeric:tabular-nums">${g}</g></svg>`;
+ if(christmas)g+=scChristmasLights(46,-10,808,30);
+ const viewBox=christmas?(s.sport==='cfb'?'0 -46 900 268':'0 -46 900 246'):(s.sport==='cfb'?'0 -28 900 250':'0 -28 900 228');
+ mount.innerHTML=`<svg viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(d)} scoreboard ${esc(a.code)} ${esc(a.score)} ${esc(h.code)} ${esc(h.score)}"><defs>${defs}</defs><g font-family="Arial, Helvetica, sans-serif" font-weight="800" fill="#fff" style="font-variant-numeric:tabular-nums">${g}</g></svg>`;
  scDecorate(mount.firstElementChild,s,d,a,h,pos,down,clock,pc,q,event,scNow);
 };
 })();
@@ -2678,4 +2704,20 @@ img[src*="/ncaa/"][src*="/2294.png"], svg image[href*="/ncaa/"][href*="/2294.png
     </filter>
   </defs>
 </svg>
+
+<style>
+/* Christmas-only renderer decoration; actual scorebug controls stay untouched. */
+#nfl-night #nfl26-render .sc-cbs-frame.sc-christmas-frame{padding-top:35px}
+#nfl-night #nfl26-render .sc-cbs-frame .sc-christmas-strand{
+ position:absolute;top:16px;left:0;width:100%;height:18px;max-height:none;
+ display:block;filter:none;overflow:visible;pointer-events:none;z-index:3;
+}
+#nfl-night #nfl26-render .sc-christmas-lights{pointer-events:none}
+#nfl-night #nfl26-render .sc-holiday-bulb{
+ filter:drop-shadow(0 0 1.4px var(--glow));
+ animation:scChristmasTwinkle 3.4s ease-in-out var(--delay) infinite alternate;
+}
+@keyframes scChristmasTwinkle{0%,100%{opacity:1}55%{opacity:.74}}
+@media(prefers-reduced-motion:reduce){#nfl-night #nfl26-render .sc-holiday-bulb{animation:none;opacity:1}}
+</style>
 </body></html>
