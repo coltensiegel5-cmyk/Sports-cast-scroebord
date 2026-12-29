@@ -635,38 +635,11 @@ function cbsLogoFitStyle(url,college){
 // Keep it local to the broadcast renderer so touchdown hiding still hides it.
 const SC_CHRISTMAS_START=Date.UTC(2026,11,25,5),SC_CHRISTMAS_END=Date.UTC(2026,11,26,5);
 const scChristmasToday=()=>Date.now()>=SC_CHRISTMAS_START&&Date.now()<SC_CHRISTMAS_END;
-// Bears 2026 Rivalries mark (Windy City Gridiron, Sept. 8), included as a local image for stable OBS playback.
-const SC_BEARS_RIVALRIES='data:image/png;base64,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';
-const scBearsRivalries=(v,s)=>!v.uniformLook&&scChristmasToday()&&s.sport!=='cfb'&&String(v.code||'').toUpperCase()==='CHI';
-// NFL alternate artwork: black-and-silver Lions; white NY with red outline.
-const SC_CUSTOM_NFL_LOGOS=Object.freeze({DET:'data:image/png;base64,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',NYG:'data:image/png;base64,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'});
-// Special Lions/Giants look ends at 9:05 AM Eastern, December 29, 2026.
-const SC_LIONS_GIANTS_END=Date.UTC(2026,11,29,14,5);
-const scSpecialGameLook=()=>Date.now()<SC_LIONS_GIANTS_END;
-const scAlternateLogo=(code,sport)=>sport==='cfb'||!scSpecialGameLook()?'':SC_CUSTOM_NFL_LOGOS[String(code||'').toUpperCase()]||'';
-window.scBroadcastAlternateLogo=scAlternateLogo;
-// Game-specific logo selections outlive a temporary one-day scoreboard theme.
-function scUniformArtwork(code,sport,look){
- const c=String(code||'').toUpperCase();
- if(sport!=='cfb'){
-  if(look==='black'&&c==='DET')return SC_CUSTOM_NFL_LOGOS.DET;
-  if(look==='white'&&c==='NYG')return SC_CUSTOM_NFL_LOGOS.NYG;
-  if(look==='rivalry'&&c==='CHI')return SC_BEARS_RIVALRIES;
- }
- return look?'':scAlternateLogo(c,sport);
-}
-function scUniformTone(code,sport,look){
- if(sport==='cfb'&&String(code||'').toUpperCase()==='IOWA')return '';
- return !scUniformArtwork(code,sport,look)&&['white','black'].includes(look)?' sc-uniform-'+look:'';
-}
-window.scBroadcastUniformArtwork=scUniformArtwork;
-window.scBroadcastUniformTone=scUniformTone;
-const scMatchupColor=(code,sport,bg)=>scSpecialGameLook()&&sport!=='cfb'&&String(code||'').toUpperCase()==='DET'&&String(bg||'').toUpperCase()==='#0076B6'?'#00558A':bg;
-window.scBroadcastTeamColor=scMatchupColor;
-const scLionBlue=(v,s)=>{const bg=v.uniformLook?v.bgColor:scMatchupColor(v.code,s.sport,v.bgColor);return bg===v.bgColor?v:{...v,bgColor:bg}};
-if(scSpecialGameLook())setTimeout(()=>{
- prev='';if(lastState)window.drawNFL2026(lastState);
-},SC_LIONS_GIANTS_END-Date.now()+10);
+// Jerseys affect the panel color, never the team's standard logo.
+const scLegacyJerseyColor=(v)=>v.uniformLook==='white'?'#FFFFFF':v.uniformLook==='black'?'#101820':v.uniformLook==='rivalry'?'#0B162A':v.bgColor;
+window.scLegacyJerseyColor=scLegacyJerseyColor;
+const scLionBlue=(v,s)=>{const bg=scLegacyJerseyColor(v);return bg===v.bgColor?v:{...v,bgColor:bg}};
+const scLightPanel=c=>{const v=hex(c).slice(1);return .299*parseInt(v.slice(0,2),16)+.587*parseInt(v.slice(2,4),16)+.114*parseInt(v.slice(4,6),16)>=160};
 if(scChristmasToday())setTimeout(()=>{
  prev='';if(lastState)window.drawNFL2026(lastState);
 },SC_CHRISTMAS_END-Date.now()+10);
@@ -694,13 +667,10 @@ function drawCBSComponent(s,a,h,ac,hc,accent,fg,flagMode,down,q,clock,pc,now){
  const jetsSvg='<svg class="team-logo jets-logo" viewBox="0 0 110 50" xmlns="http://www.w3.org/2000/svg" aria-label="New York Jets"><defs><linearGradient id="sc-cbs-jets-metal" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="60%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#CBD5E1"/></linearGradient></defs><path d="M10,22 L100,10 L104,13 L86,18 L92,20 L5,28 Z" fill="url(#sc-cbs-jets-metal)"/><text x="50%" y="34" font-family="Impact, Arial Black, sans-serif" font-weight="900" font-style="italic" font-size="24" fill="url(#sc-cbs-jets-metal)" text-anchor="middle" letter-spacing="1">JETS</text></svg>';
  const logo=v=>{
   if(v.logoHidden)return '';
-  if(scBearsRivalries(v,s))return '<img class="team-logo" src="'+SC_BEARS_RIVALRIES+'" alt="Chicago Bears Rivalries" data-rivalries-logo="true" style="transform:scale(.76);transform-origin:center">';
   const code=String(v.code||'').toUpperCase();
-  const customLogo=scUniformArtwork(code,s.sport,v.uniformLook);
-  if(customLogo)return '<img class="team-logo" src="'+customLogo+'" alt="'+esc(v.name||code)+' alternate logo" data-team-alt="'+code+'" style="transform:scale('+(code==='DET'?.84:code==='CHI'?.76:.82)+');transform-origin:center">';
   const url=typeof v.logoUrl==='string'&&/^https?:\/\//i.test(v.logoUrl)?v.logoUrl:'';
   watchLogo(url);
-  return loaded.has(url)?'<img class="team-logo'+scUniformTone(code,s.sport,v.uniformLook)+'" src="'+esc(url)+'" alt="'+esc(v.name||code)+'"'+cbsLogoFitStyle(url,s.sport==='cfb')+'>':s.sport!=='cfb'&&code==='BUF'?billsSvg:s.sport!=='cfb'&&code==='NYJ'?jetsSvg:'<span class="team-logo-fallback">'+esc(code||'TEAM')+'</span>';
+  return loaded.has(url)?'<img class="team-logo" src="'+esc(url)+'" alt="'+esc(v.name||code)+'"'+cbsLogoFitStyle(url,s.sport==='cfb')+'>':s.sport!=='cfb'&&code==='BUF'?billsSvg:s.sport!=='cfb'&&code==='NYJ'?jetsSvg:'<span class="team-logo-fallback">'+esc(code||'TEAM')+'</span>';
  };
  const ordinal=(v)=>{const m=String(v).toUpperCase().match(/^([1-4])(ST|ND|RD|TH)(.*)$/);return m?esc(m[1])+'<span class="ordinal-suffix">'+esc(m[2])+'</span>'+esc(m[3]):esc(String(v).toUpperCase())};
  const teamPanel=(v,side,color)=>{
@@ -709,7 +679,7 @@ function drawCBSComponent(s,a,h,ac,hc,accent,fg,flagMode,down,q,clock,pc,now){
   const score='<div class="score-container"><span class="sc-cbs-score-pulse" aria-hidden="true"'+motion(side,'scCbsScoreLight',700)+'></span><span class="team-score'+(String(v.score??0).length>2?' score-long':String(v.score??0).length>1?' score-double':'')+'" data-role="'+side+'-score"'+motion(side,'scScore',490)+'>'+esc(v.score??0)+'</span></div>';
   const record='<span class="team-record" data-role="'+side+'-record"'+(v.recordHidden?' style="visibility:hidden"':'')+'>'+esc(v.record||'—')+'</span>';
   const ticks='<div class="timeouts" data-role="'+side+'-timeouts" aria-label="'+esc(v.code||'Team')+' timeouts remaining: '+num(v.timeoutCount,3)+'">'+Array.from({length:3},(_,i)=>'<span class="timeout-tick'+(i<num(v.timeoutCount,3)?' active':'')+'"></span>').join('')+'</div>';
-  return '<div class="team-panel '+(side==='away'?'bills-panel':'jets-panel')+'" style="--team-top:'+color+';--team-bottom:'+darkTeam(color)+'"><span class="sc-cbs-spotlight" aria-hidden="true"></span>'+(side==='away'?emblem+score:score+emblem)+'<div class="team-footer">'+(side==='away'?record+ticks:ticks+record)+'</div></div>';
+  return '<div class="team-panel '+(side==='away'?'bills-panel':'jets-panel')+(scLightPanel(color)?' light-jersey':'')+'" style="--team-top:'+color+';--team-bottom:'+darkTeam(color)+'"><span class="sc-cbs-spotlight" aria-hidden="true"></span>'+(side==='away'?emblem+score:score+emblem)+'<div class="team-footer">'+(side==='away'?record+ticks:ticks+record)+'</div></div>';
  };
  const low=/^\d+$/.test(String(pc))&&Number(pc)<=5;
  const eventKind=s.reviewActive?'':s.flag?'flag':s.timeoutActive?'timeout':s.fgActive?'fg':s.demo?'demo':'';
@@ -739,12 +709,12 @@ window.drawNFL2026=function(s){
  if((s.quarter==='HALFTIME'||s.quarter==='FINAL')&&!s.flag&&!s.reviewActive&&!s.timeoutActive)down='SPORTSCAST';
  const flagMode=s.flag&&!s.reviewActive, statusSide=flagMode&&['away','home'].includes(s.flagTeam)?s.flagTeam:pos;
  const flagSlot=flagMode?' data-flag-slot="true"':'';
- const accent=s.reviewActive?'#c31e34':s.flag?'#f5cf37':s.timeoutActive?'#24527a':ball?hex(ball.bgColor):'#202730', fg=s.flag&&!s.reviewActive?'#171717':'#fff';
+ const accent=s.reviewActive?'#c31e34':s.flag?'#f5cf37':s.timeoutActive?'#24527a':ball?hex(ball.bgColor):'#202730', fg=scLightPanel(accent)?'#171717':'#fff';
  const clock=s.clockHidden?'':s.clock||'15:00',q=s.quarter==='HALFTIME'?'HALF':s.quarter||'1ST',pc=s.playclockHidden?'':s.playclock||'40';
  down=announcedDown(s,a,h,pos,down);
  const scNow=scTrack(s,d,a,h,pos,down,clock,pc,q);
  const christmas=scChristmasToday();
- const key=JSON.stringify([christmas,scSpecialGameLook(),d,s.sport,a,h,pos,down,clock,q,pc,s.scale,s.fgActive,s.fgYards,s.fgSide,s.flag,s.penaltyType,s.penaltyDisplay,s.penaltyYards,s.timeoutActive,s.timeoutRemaining,s.timeoutTeamName,s.reviewActive,s.flagTeam,s.touchdownId,s.touchdownActive,s.demo,loaded.has(a.logoUrl),loaded.has(h.logoUrl)]);if(key===prev)return;prev=key;
+ const key=JSON.stringify([christmas,d,s.sport,a,h,pos,down,clock,q,pc,s.scale,s.fgActive,s.fgYards,s.fgSide,s.flag,s.penaltyType,s.penaltyDisplay,s.penaltyYards,s.timeoutActive,s.timeoutRemaining,s.timeoutTeamName,s.reviewActive,s.flagTeam,s.touchdownId,s.touchdownActive,s.demo,loaded.has(a.logoUrl),loaded.has(h.logoUrl)]);if(key===prev)return;prev=key;
  mount.style.width=Math.max(65,Math.min(100,parseFloat(s.scale)||100))+'%';
  if(d==='cbs'){
   mount.dataset.renderer='cbs';
@@ -761,7 +731,7 @@ window.drawNFL2026=function(s){
  const score=(x,y,v,z=68)=>text(x,y,v.score??'0',z,'font-weight="900" letter-spacing="-2" class="nfl26-score"');
  const rec=(x,y,v,z=15)=>v.recordHidden?'':text(x,y,v.record||'—',z);
  const tos=(x,y,v,w=29,gap=9,slant=false)=>Array.from({length:3},(_,i)=>rect(x+i*(w+gap),y,w,5,i<num(v.timeoutCount,3)?'#f4f5f7':'#080a0e',`rx="1" stroke="#ffffff55" stroke-width=".7" ${slant?`transform="translate(${(y+2)*.213} 0) skewX(-12)"`:''}`)).join('');
- const logo=(v,x,y,w,ht)=>{if(v.logoHidden)return '';if(scBearsRivalries(v,s))return `<image href="${SC_BEARS_RIVALRIES}" x="${x}" y="${y}" width="${w}" height="${ht}" preserveAspectRatio="xMidYMid meet" data-rivalries-logo="true"/>`;const customLogo=scUniformArtwork(v.code,s.sport,v.uniformLook);if(customLogo)return `<image href="${customLogo}" x="${x}" y="${y}" width="${w}" height="${ht}" preserveAspectRatio="xMidYMid meet" data-team-alt="${esc(v.code)}"/>`;const url=typeof v.logoUrl==='string'&&/^https?:\/\//i.test(v.logoUrl)?v.logoUrl:'';watchLogo(url);return loaded.has(url)?`<image class="${scUniformTone(v.code,s.sport,v.uniformLook).trim()}" href="${esc(url)}" x="${x}" y="${y}" width="${w}" height="${ht}" preserveAspectRatio="xMidYMid meet"/>`:text(x+w/2,y+ht*.64,v.code||'TEAM',Math.min(35,w*.31),'class="nfl26-fallback"');};
+ const logo=(v,x,y,w,ht)=>{if(v.logoHidden)return '';const url=typeof v.logoUrl==='string'&&/^https?:\/\//i.test(v.logoUrl)?v.logoUrl:'';watchLogo(url);return loaded.has(url)?`<image href="${esc(url)}" x="${x}" y="${y}" width="${w}" height="${ht}" preserveAspectRatio="xMidYMid meet"/>`:text(x+w/2,y+ht*.64,v.code||'TEAM',Math.min(35,w*.31),'class="nfl26-fallback"');};
  const grad=(id,stops,x1='0%',y1='0%',x2='0%',y2='100%')=>`<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
  let defs=grad('a',[['0%',ac],['100%','#101317']],'0%','0%','100%','30%')+grad('h',[['0%','#101317'],['100%',hc]],'0%','0%','100%','0%')+grad('metal',[['0%','#f3f8ff'],['18%','#8599b4'],['48%','#313d4c'],['85%','#cad7e2'],['100%','#384956']])+grad('dark',[['0%','#3b414a'],['45%','#151b21'],['100%','#090b0f']])+grad('shine',[['0%','#ffffff88'],['15%','#ffffff00'],['85%','#ffffff00'],['100%','#ffffff36']])+grad('nbca',[['0%',at],['48%',ac],['100%',ac]],'0%','0%','100%','0%')+grad('nbch',[['0%',hc],['52%',hc],['100%',ht]],'0%','0%','100%','0%')+grad('nbcScoreShine',[['0%','#ffffff30'],['36%','#ffffff00'],['100%','#00000045']]);
  let g=''; const rim='stroke="#c7cdd4" stroke-width="1.5"';
@@ -784,15 +754,7 @@ window.drawNFL2026=function(s){
  scDecorate(mount.firstElementChild,s,d,a,h,pos,down,clock,pc,q,event,scNow);
 };
 })();
-</script><style>
-/* Uniform-matched color treatments retain the actual team artwork and transparency. */
-#nfl-night #nfl26-render .sc-uniform-white,#nfl-night .td-logo.sc-uniform-white{
- filter:grayscale(1) brightness(1.65) contrast(1.12) drop-shadow(0 1px 2px #0009)!important;
-}
-#nfl-night #nfl26-render .sc-uniform-black,#nfl-night .td-logo.sc-uniform-black{
- filter:grayscale(1) brightness(.65) contrast(1.25) drop-shadow(0 0 1px #f0f4f8) drop-shadow(0 1px 2px #0008)!important;
-}
-</style>
+</script>
 <style>
 #nfl-night #nn-page-game .broadcast-team-picker .field{display:none!important}
 #nfl-night #nn-page-game .broadcast-team-picker{display:block;min-height:0}
@@ -1749,7 +1711,7 @@ body{width:100%;max-width:none!important;min-height:100vh;min-height:100dvh;marg
 <div id="nn-live-picker"><p class="live-control-help">Select a matchup to load both teams, their main colors and the latest game state. Use Auto for continuous updates or control the game manually.</p><div style="display:flex;align-items:end;gap:9px;flex-wrap:wrap"><div style="flex:1;min-width:140px"><label for="nn-live-date">Game date</label><input id="nn-live-date" type="date" style="width:100%"></div><div style="flex:3;min-width:220px"><label for="nn-live-select">Game</label><select id="nn-live-select" style="width:100%"><option value="">Load games to choose a matchup</option></select></div><button type="button" class="btn" id="nn-live-list">Refresh games</button></div>
 <div id="nn-uniforms" class="sc-uniform-controls" hidden>
  <div id="nn-uniform-source" class="sc-uniform-source" role="status"></div>
- <div class="sc-uniform-grid"><div class="sc-uniform-card"><label for="nn-away-uniform"><strong id="nn-away-uniform-title">AWAY</strong><small id="nn-away-uniform-status"></small></label><select id="nn-away-uniform"><option value="auto">Auto · Jersey match</option><option value="primary">Primary logo</option><option value="white">White logo treatment</option><option value="black">Black logo treatment</option><option value="rivalry">Bears Rivalries logo</option></select></div><div class="sc-uniform-card"><label for="nn-home-uniform"><strong id="nn-home-uniform-title">HOME</strong><small id="nn-home-uniform-status"></small></label><select id="nn-home-uniform"><option value="auto">Auto · Jersey match</option><option value="primary">Primary logo</option><option value="white">White logo treatment</option><option value="black">Black logo treatment</option><option value="rivalry">Bears Rivalries logo</option></select></div></div></div>
+ <div class="sc-uniform-grid"><div class="sc-uniform-card"><label for="nn-away-uniform"><strong id="nn-away-uniform-title">AWAY</strong><small id="nn-away-uniform-status"></small></label><select id="nn-away-uniform"><option value="auto">Auto · Jersey color</option><option value="primary">Primary team color</option><option value="secondary">Secondary team color</option><option value="white">White background</option><option value="black">Black background</option><option value="rivalry">Bears Rivalries color</option></select></div><div class="sc-uniform-card"><label for="nn-home-uniform"><strong id="nn-home-uniform-title">HOME</strong><small id="nn-home-uniform-status"></small></label><select id="nn-home-uniform"><option value="auto">Auto · Jersey color</option><option value="primary">Primary team color</option><option value="secondary">Secondary team color</option><option value="white">White background</option><option value="black">Black background</option><option value="rivalry">Bears Rivalries color</option></select></div></div></div>
 </div>
 <div id="nn-live-status" aria-live="polite" style="margin-top:10px;color:#d0deed;font-size:13px">Manual mode · Your scoreboard is not linked to a game.</div><div id="nn-live-fields" style="margin-top:5px;color:#ffcf7e;font-size:12px"></div>
 </section>
@@ -1855,16 +1817,20 @@ function persistGame(){
 for(const eventName of ['click','input','change'])R.addEventListener(eventName,()=>setTimeout(persistGame,0));
 window.addEventListener('pagehide',persistGame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persistGame()});
-const UNIFORM_LOOKS=['primary','white','black','rivalry'];
+const UNIFORM_LOOKS=['primary','white','black','rivalry','secondary'];
 function restoreMatchup(value){
  if(!value||value.league!==S.sport||!/^\d{1,20}$/.test(String(value.event||''))||!/^\d{4}-\d{2}-\d{2}$/.test(String(value.date||'')))return null;
- const out={league:S.sport,date:value.date,gameDate:/^\d{4}-\d{2}-\d{2}$/.test(String(value.gameDate||''))?value.gameDate:value.date,event:String(value.event),teams:{},colors:{},uniforms:{},source:String(value.source||'').slice(0,200),sourceStatus:String(value.sourceStatus||'estimated').slice(0,40)};
+ const out={league:S.sport,date:value.date,gameDate:/^\d{4}-\d{2}-\d{2}$/.test(String(value.gameDate||''))?value.gameDate:value.date,event:String(value.event),teams:{},colors:{},customColors:{},paletteVersion:1,uniforms:{},source:String(value.source||'').slice(0,200),sourceStatus:String(value.sourceStatus||'estimated').slice(0,40)};
  for(const side of ['away','home']){
   const id=String(value.teams?.[side]||'');if(!/^\d{1,20}$/.test(id))return null;
   out.teams[side]=id;const c=value.colors?.[side];
-  if(validHex(c?.bg)&&validHex(c?.trim))out.colors[side]={bg:c.bg,trim:c.trim};
+  if(validHex(c?.bg)&&validHex(c?.trim)){
+    out.colors[side]={bg:c.bg,trim:c.trim};
+    const t=byId.get(id);
+    if(value.paletteVersion===1?value.customColors?.[side]===true:!!t&&(t.bg.toUpperCase()!==c.bg.toUpperCase()||t.trim.toUpperCase()!==c.trim.toUpperCase()))out.customColors[side]=true;
+  }
   const u=value.uniforms?.[side]||{};
-  out.uniforms[side]={label:String(u.label||'Primary team color').slice(0,100),look:['primary','white','black','rivalry'].includes(u.look)?u.look:'primary',status:String(u.status||'estimated').slice(0,40),override:['primary','white','black','rivalry'].includes(u.override)?u.override:''};
+  out.uniforms[side]={label:String(u.label||'Primary team color').slice(0,100),look:['primary','white','black','rivalry'].includes(u.look)?u.look:'primary',status:String(u.status||'estimated').slice(0,40),override:['primary','white','black','rivalry','secondary'].includes(u.override)?u.override:''};
  }
  return out;
 }
@@ -1873,13 +1839,48 @@ function selectedMatchSide(side){
  return S.matchup?.league===S.sport&&String(S.matchup.teams?.[side]||'')===String(byCode.get(S.teams[side])?.id||'')&&!!S.matchup.teams[side];
 }
 function selectedLook(side){if(!selectedMatchSide(side))return '';const u=S.matchup.uniforms?.[side];return u?.override||u?.look||'primary'}
+// Named jersey palettes. Prefer the team's own shade over generic swatches.
+const jerseyNamedColors={
+ ARI:{red:'#97233F'},ATL:{red:'#A71930'},BAL:{purple:'#241773'},BUF:{blue:'#00338D'},
+ CAR:{blue:'#0085CA'},CHI:{navy:'#0B162A',orange:'#C83803'},CIN:{orange:'#FB4F14'},
+ CLE:{brown:'#311D00',orange:'#FF3C00'},DAL:{blue:'#003594',navy:'#003594',silver:'#869397'},
+ DEN:{orange:'#FB4F14',navy:'#002244'},DET:{blue:'#0076B6',silver:'#B0B7BC'},
+ GB:{green:'#203731',gold:'#FFB612'},HOU:{navy:'#03202F',red:'#A71930',blue:'#7BC6E9'},
+ IND:{blue:'#002C5F'},JAX:{teal:'#006778'},KC:{red:'#E31837'},LAC:{blue:'#0080C6',navy:'#002244',yellow:'#FFC20E',gold:'#FFC20E'},
+ LAR:{blue:'#003594',yellow:'#FFA300'},LV:{silver:'#A5ACAF'},MIA:{aqua:'#008E97',teal:'#008E97',orange:'#FC4C02'},
+ MIN:{purple:'#4F2683'},NE:{navy:'#002244',red:'#C60C30'},NO:{gold:'#D3BC8D'},
+ NYG:{blue:'#0B2265',red:'#A71930'},NYJ:{green:'#125740'},PHI:{green:'#004C54',kelly:'#008A5B'},
+ PIT:{gold:'#FFB612',yellow:'#FFB612'},SEA:{navy:'#002244',blue:'#002244',green:'#69BE28'},
+ SF:{red:'#AA0000',gold:'#B3995D'},TB:{red:'#D50A0A',orange:'#FB4F14',pewter:'#34302B'},
+ TEN:{blue:'#4B92DB',navy:'#0C2340'},WSH:{burgundy:'#5A1414',gold:'#FFB612'}
+};
+const commonJerseyColors={red:'#C8102E',orange:'#F36C21',yellow:'#F9D030',gold:'#C9A227',green:'#167044',navy:'#102744',blue:'#1665AE',purple:'#54278F',teal:'#007F85',aqua:'#008E97',silver:'#B0B7BC',gray:'#89939F',grey:'#89939F',brown:'#51331C',maroon:'#800000',burgundy:'#5A1414',cream:'#F3E5C8',pewter:'#57534E',pink:'#EA6A9E'};
+function jerseyPalette(t,u){
+ const look=u?.override||u?.look||'primary',label=String(u?.label||'').toLowerCase();
+ let bg=t.bg;
+ if(look==='white')bg='#FFFFFF';
+ else if(look==='black')bg='#101820';
+ else if(look==='secondary')bg=t.trim;
+ else if(look==='rivalry')bg=t.code==='CHI'?'#0B162A':t.bg;
+ else if(!u?.override){
+  // Only the jersey part of a uniform description determines its color.
+  let jersey=label.split(/[·|/]/)[0].trim();
+  if(jersey.includes('helmet')&&label.includes('·'))jersey=label.split('·')[1].trim();
+  const named=jersey.match(/\b(kelly|burgundy|maroon|pewter|navy|aqua|teal|purple|orange|yellow|silver|gray|grey|brown|green|blue|red|gold|cream|pink)\b/)?.[1];
+  if(S.sport==='nfl'&&t.code==='MIA'&&jersey.includes('dark water'))bg='#101820';
+  else if(S.sport==='nfl'&&t.code==='LAC'&&jersey.includes('super chargers'))bg='#002244';
+  else if(named&&!jersey.includes('primary team color'))bg=(S.sport==='nfl'?jerseyNamedColors[t.code]?.[named]:null)||commonJerseyColors[named]||t.bg;
+ }
+ return {bg,trim:bg.toUpperCase()===t.trim.toUpperCase()?t.bg:t.trim};
+}
 function theme(code){
  const t=byCode.get(code);
  const side=['away','home'].find(side=>S.teams[side]===code&&selectedMatchSide(side));
- return side?(S.matchup.colors?.[side]||{bg:t.bg,trim:t.trim}):S.colors[code]||{bg:t.bg,trim:t.trim};
+ if(side)return S.matchup.customColors?.[side]&&S.matchup.colors?.[side]||jerseyPalette(t,S.matchup.uniforms?.[side]);
+ return S.colors[code]||{bg:t.bg,trim:t.trim};
 }
 function setGameColor(side,color){
- if(selectedMatchSide(side)){S.matchup.colors[side]=color;persistGame();}
+ if(selectedMatchSide(side)){S.matchup.colors[side]=color;(S.matchup.customColors||={})[side]=true;persistGame();}
  else{S.colors[S.teams[side]]=color;save();}
 }
 function collegePrimaryLogo(t){
@@ -1973,10 +1974,10 @@ function updateTimeoutCallout(){
  for(const s of ['away','home']){$('nn-call-timeout-'+s).classList.toggle('active',visible&&s===side)}
  $('nn-hide-timeout').disabled=!visible;
 }
-function showTeam(side,changeLogo){const code=S.teams[side],t=byCode.get(code),c=theme(code);put('nn-'+side+'-abbr',t.abbr||code);put('nn-'+side+'-record',S.records.get(code)||t.snapshot);put('nn-'+side+'-pill',S.records.get(code)||t.snapshot);put('nn-'+side+'-score',S.scores[side]);put('nn-'+side+'-value',S.scores[side]);showTimeouts(side);$('nn-'+side+'-team').value=code;$('nn-'+side+'-editteam').value=code;const wing=$('nn-'+side+'-wing');wing.dataset.teamName=t.name;wing.dataset.teamId=t.id||'';wing.dataset.uniformLook=selectedLook(side);wing.dataset.rank=S.sport==='cfb'?effectiveRank(code):'';wing.style.setProperty('--cfb-bg',c.bg);wing.style.setProperty('--cfb-trim',c.trim);wing.style.background='linear-gradient(180deg,'+c.bg+','+c.bg+' 22%,#111b2e 160%)';wing.style.borderColor=c.trim;for(const k of ['bg','trim']){$('nn-'+side+'-'+k).value=c[k];put('nn-'+side+'-'+k+'-label',c[k].toUpperCase())}if(changeLogo)loadLogo(side);if(S.sport==='cfb')syncRankControls(side);updateFlag();applySettings();updateFieldGoal();updateCollegeVisual()}
+function showTeam(side,changeLogo){const code=S.teams[side],t=byCode.get(code),c=theme(code);put('nn-'+side+'-abbr',t.abbr||code);put('nn-'+side+'-record',S.records.get(code)||t.snapshot);put('nn-'+side+'-pill',S.records.get(code)||t.snapshot);put('nn-'+side+'-score',S.scores[side]);put('nn-'+side+'-value',S.scores[side]);showTimeouts(side);$('nn-'+side+'-team').value=code;$('nn-'+side+'-editteam').value=code;const wing=$('nn-'+side+'-wing');wing.dataset.teamName=t.name;wing.dataset.teamId=t.id||'';wing.dataset.uniformLook='';wing.dataset.rank=S.sport==='cfb'?effectiveRank(code):'';wing.style.setProperty('--cfb-bg',c.bg);wing.style.setProperty('--cfb-trim',c.trim);wing.style.background='linear-gradient(180deg,'+c.bg+','+c.bg+' 22%,#111b2e 160%)';wing.style.borderColor=c.trim;for(const k of ['bg','trim']){$('nn-'+side+'-'+k).value=c[k];put('nn-'+side+'-'+k+'-label',c[k].toUpperCase())}if(changeLogo)loadLogo(side);if(S.sport==='cfb')syncRankControls(side);updateFlag();applySettings();updateFieldGoal();updateCollegeVisual()}
 function selectTeam(side,code){if(!byCode.has(code))return;S.matchup=null;if(S.timeoutSide===side)S.timeoutSide='none';S.teams[side]=code;showTeam(side,true);showTeam(side==='away'?'home':'away',false);updateFieldGoal();persistGame()}
 function recolor(side,kind,value){if(!validHex(value))return;const code=S.teams[side],c=theme(code);setGameColor(side,{bg:c.bg,trim:c.trim,[kind]:value.toUpperCase()});for(const s of ['away','home'])if(S.teams[s]===code)showTeam(s,false)}
-for(const side of ['away','home']){for(const name of ['team','editteam']){const sel=$('nn-'+side+'-'+name);teams.forEach(t=>{const o=document.createElement('option');o.value=t.code;o.textContent=t.name;sel.appendChild(o)});sel.addEventListener('change',()=>selectTeam(side,sel.value))}for(const kind of ['bg','trim']){const field=$('nn-'+side+'-'+kind);field.addEventListener('focus',()=>focus[side]=kind);field.addEventListener('click',()=>focus[side]=kind);field.addEventListener('input',e=>recolor(side,kind,e.target.value))}presets.forEach(col=>{const b=document.createElement('button');b.type='button';b.className='swatch';b.style.background=col;b.title=col;b.setAttribute('aria-label','Select '+col);b.addEventListener('click',()=>recolor(side,focus[side],col));$('nn-'+side+'-palette').appendChild(b)});$('nn-'+side+'-resetcolors').addEventListener('click',()=>{const code=S.teams[side];if(selectedMatchSide(side)){const t=byCode.get(code);setGameColor(side,{bg:t.bg,trim:t.trim})}else{delete S.colors[code];save()}for(const s of ['away','home'])if(S.teams[s]===code)showTeam(s,false)});showTeam(side,true)}
+for(const side of ['away','home']){for(const name of ['team','editteam']){const sel=$('nn-'+side+'-'+name);teams.forEach(t=>{const o=document.createElement('option');o.value=t.code;o.textContent=t.name;sel.appendChild(o)});sel.addEventListener('change',()=>selectTeam(side,sel.value))}for(const kind of ['bg','trim']){const field=$('nn-'+side+'-'+kind);field.addEventListener('focus',()=>focus[side]=kind);field.addEventListener('click',()=>focus[side]=kind);field.addEventListener('input',e=>recolor(side,kind,e.target.value))}presets.forEach(col=>{const b=document.createElement('button');b.type='button';b.className='swatch';b.style.background=col;b.title=col;b.setAttribute('aria-label','Select '+col);b.addEventListener('click',()=>recolor(side,focus[side],col));$('nn-'+side+'-palette').appendChild(b)});$('nn-'+side+'-resetcolors').addEventListener('click',()=>{const code=S.teams[side];if(selectedMatchSide(side)){delete S.matchup.customColors?.[side];persistGame()}else{delete S.colors[code];save()}for(const s of ['away','home'])if(S.teams[s]===code)showTeam(s,false)});showTeam(side,true)}
 function setDistance(delta){S.yards=Math.max(1,Math.min(99,(S.mode==='yards'?S.yards:1)+delta));S.mode='yards';updateDown()}
 $('nn-distance-minus').addEventListener('click',()=>setDistance(-1));$('nn-distance-plus').addEventListener('click',()=>setDistance(1));
 $('nn-first-ten').addEventListener('click',()=>{$('nn-down-input').value='1ST';S.mode='yards';S.yards=10;updateDown()});
@@ -2021,14 +2022,13 @@ function triggerTouchdown(side){
   const logo=$('nn-'+side+'-logo');
   const touchdownImg=$('nn-touchdown-logo');
   const look=selectedLook(side);
-  const displayLogo=window.scBroadcastUniformArtwork?.(code,S.sport,look)||logo.getAttribute('src');
+  const displayLogo=logo.getAttribute('src');
   touchdownImg.classList.remove('sc-uniform-white','sc-uniform-black');
-  const tone=window.scBroadcastUniformTone?.(code,S.sport,look)?.trim();if(tone)touchdownImg.classList.add(tone);
-  banner.dataset.look=look;
+  banner.dataset.look='';
   touchdownImg.hidden=!displayLogo;
   if(!touchdownImg.hidden)touchdownImg.src=displayLogo;
   put('nn-touchdown-team',String(team.name||code).toUpperCase());
-  banner.style.setProperty('--td-bg',look?colors.bg:window.scBroadcastTeamColor?.(code,S.sport,colors.bg)||colors.bg);
+  banner.style.setProperty('--td-bg',colors.bg);
   banner.style.setProperty('--td-trim',colors.trim);
   banner.dataset.id=String(Date.now())+'-'+String(++touchdownSequence);
   banner.dataset.until=String(Date.now()+5200);
@@ -2364,8 +2364,7 @@ function showUniformControls(){
   const u=S.matchup.uniforms[side],t=byCode.get(S.teams[side]),sel=$('nn-'+side+'-uniform');
   $('nn-'+side+'-uniform-title').textContent=side.toUpperCase()+' · '+t.name;
   const look=u.override||u.look;
-  const exact=!!window.scBroadcastUniformArtwork?.(t.abbr||t.code,S.sport,look);
-  $('nn-'+side+'-uniform-status').textContent=(u.override?'Manual: '+({primary:'Primary logo',white:'White',black:'Black',rivalry:'Rivalries'}[u.override]):u.label+' · '+u.status)+(look==='primary'?'':exact?' · Alternate mark':look==='rivalry'?' · Primary mark (alternate unavailable)':' · Color treatment');
+  $('nn-'+side+'-uniform-status').textContent=(u.override?'Manual: '+({primary:'Primary team color',secondary:'Secondary team color',white:'White',black:'Black',rivalry:'Rivalries'}[u.override]):u.label+' · '+u.status)+' · Standard logo';
   const rivalry=sel.querySelector('option[value="rivalry"]');
   rivalry.disabled=S.sport!=='nfl'||t.code!=='CHI';rivalry.hidden=rivalry.disabled;
   sel.value=u.override||'auto';
@@ -2418,7 +2417,7 @@ function setMatchup(d,k,codes){
  }));
  S.matchup={league:S.sport,date:dateField.value,gameDate:/^\d{4}-\d{2}-\d{2}$/.test(String(d.gameDate||''))?d.gameDate:dateField.value,event:picker.value,
   teams:Object.fromEntries(['away','home'].map(side=>[side,String(d.teams[side].id)])),
-  colors,uniforms,source:'',sourceStatus:'lookup'};
+  colors,customColors:{},paletteVersion:1,uniforms,source:'',sourceStatus:'lookup'};
  return true;
 }
 async function loadUniforms(k){
@@ -2501,7 +2500,7 @@ picker.addEventListener('change',selectGame);
 dateField.addEventListener('change',()=>{loadedKey='';list()});
 for(const side of ['away','home'])$('nn-'+side+'-uniform').addEventListener('change',e=>{
  if(!selectedMatchSide(side))return;
- const look=e.target.value;S.matchup.uniforms[side].override=UNIFORM_LOOKS.includes(look)?look:'';
+ const look=e.target.value;S.matchup.uniforms[side].override=UNIFORM_LOOKS.includes(look)?look:'';delete S.matchup.customColors?.[side];
  showTeam(side,false);showUniformControls();persistGame();
 });
 R.addEventListener('click',e=>{
@@ -2969,5 +2968,14 @@ img[src*="/ncaa/"][src*="/2294.png"], svg image[href*="/ncaa/"][href*="/2294.png
 }
 @keyframes scChristmasTwinkle{0%,100%{opacity:1}55%{opacity:.74}}
 @media(prefers-reduced-motion:reduce){#nfl-night #nfl26-render .sc-holiday-bulb{animation:none;opacity:1}}
+</style>
+<style>
+#nfl-night #nfl26-render .cbs-scorebug .team-panel.light-jersey .team-score,
+#nfl-night #nfl26-render .cbs-scorebug .team-panel.light-jersey .team-record,
+#nfl-night #nfl26-render .cbs-scorebug .team-panel.light-jersey .team-logo-fallback,
+#nfl-night #nfl26-render .college-match .team-panel.light-jersey .sc-cbs-college-name{color:#101820;text-shadow:none}
+#nfl-night #nfl26-render .cbs-scorebug .team-panel.light-jersey .timeout-tick{background:#10182033;box-shadow:none}
+#nfl-night #nfl26-render .cbs-scorebug .team-panel.light-jersey .timeout-tick.active{background:#101820}
+#nfl-night #nfl26-render .cbs-scorebug .center-panel .top-row[style*="--down-fg:#171717"] .down-distance{text-shadow:none}
 </style>
 </body></html>
