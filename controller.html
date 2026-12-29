@@ -2770,8 +2770,8 @@ for(const id of ['nn-cfb-away-score','nn-cfb-home-score','nn-cfb-clock','nn-cfb-
 }
 #nfl-night #nfl26-render .cbs-scorebug .team-panel::before,
 #nfl-night #nfl26-render .cbs-scorebug .center-panel .top-row:not(.flagged)::before{
- content:'';position:absolute;inset:0;background-image:radial-gradient(ellipse 1.1px .65px at center,#ffffff37 35%,transparent 100%);
- background-size:4.5px 3.5px;pointer-events:none;opacity:.72;z-index:-1;
+ content:'';position:absolute;inset:0;background-image:radial-gradient(ellipse 1.2px .8px at center,var(--sc-dot-color,#ffffff42) 28%,transparent 100%);
+ background-size:4.5px 3.5px;pointer-events:none;opacity:.88;z-index:0;
 }
 #nfl-night #nfl26-render .cbs-scorebug .bills-panel{border-right:1.5px solid #050a10b0}
 #nfl-night #nfl26-render .cbs-scorebug .jets-panel{grid-template-columns:68px minmax(0,1fr);border-left:1.5px solid #050a10b0;background:radial-gradient(ellipse at 74% -15%,#ffffff22,transparent 66%),linear-gradient(205deg,var(--team-top),var(--team-bottom));background:radial-gradient(ellipse at 74% -15%,#ffffff22,transparent 66%),linear-gradient(205deg,color-mix(in srgb,var(--team-top) 88%,transparent),color-mix(in srgb,var(--team-top) 30%,var(--team-bottom) 54%))}
@@ -2826,7 +2826,9 @@ for(const id of ['nn-cfb-away-score','nn-cfb-home-score','nn-cfb-clock','nn-cfb-
 @media(prefers-reduced-motion:reduce){#nfl-night #nfl26-render .sc-cbs-frame *{animation:none!important}}
 #nfl-night #nfl26-render .cbs-scorebug .quarter.quarter-long{font-size:14px;letter-spacing:0}
 
-#nfl-night #nfl26-render .cbs-scorebug .team-panel::before{mask-image:linear-gradient(180deg,#0007,#000 65%)}
+#nfl-night #nfl26-render .cbs-scorebug .team-panel::before{mask-image:linear-gradient(180deg,#000b,#000 65%)}
+#nfl-night #nfl26-render .cbs-scorebug .team-panel.light-jersey,
+#nfl-night #nfl26-render .cbs-scorebug .center-panel .top-row[style*="--down-fg:#171717"]{--sc-dot-color:#10182035}
 </style>
 <style>
 /* FOX/CBS are now the only visible renderer for either football league. */
@@ -2927,9 +2929,7 @@ for(const id of ['nn-cfb-away-score','nn-cfb-home-score','nn-cfb-clock','nn-cfb-
  background:#000;
 }
 #nfl-night #nfl26-render .cbs-scorebug .center-panel .bottom-row{box-shadow:none}
-#nfl-night #nfl26-render .cbs-scorebug .team-panel::before,
 #nfl-night #nfl26-render .cbs-scorebug .team-panel::after,
-#nfl-night #nfl26-render .cbs-scorebug .center-panel .top-row::before,
 #nfl-night #nfl26-render .cbs-scorebug .sc-cbs-spotlight,
 #nfl-night #nfl26-render .cbs-scorebug .sc-cbs-score-pulse{display:none}
 </style>
