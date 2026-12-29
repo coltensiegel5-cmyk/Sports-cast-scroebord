@@ -1,6 +1,7 @@
 """Optional live-stats feature. No dependency outside the Python standard library."""
 import json, re, time, threading, urllib.parse
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 _LOCK = threading.RLock()
 _CACHE = {}
@@ -117,9 +118,11 @@ def live_game(params,fetch):
         side=c.get('homeAway'); t=team_info(c.get('team')); score=integer(c.get('score'),0,999)
         if side not in ('away','home') or not t['id']:continue
         if score is None and state=='pre':score=0
-        t.update(score=score, timeouts=integer(sit.get(side+'Timeouts',c.get('timeouts')),0,3), rank=integer((c.get('curatedRank') or {}).get('current'),1,25))
+        records=[x for x in c.get('records',[]) if isinstance(x,dict)]
+        record=next((str(x.get('summary','')) for x in records if x.get('type')=='total' or str(x.get('name','')).lower()=='overall'),'')
+        t.update(score=score, record=record if re.fullmatch(r'\d+-\d+(?:-\d+)?',record) else '', timeouts=integer(sit.get(side+'Timeouts',c.get('timeouts')),0,3), rank=integer((c.get('curatedRank') or {}).get('current'),1,25))
         teams[side]=t
-    if set(teams)!= {'away','home'} or any(t['score'] is None for t in teams.values()):raise RuntimeError('Scores are not available for both teams yet.')
+    if set(teams)!= {'away','home'}:raise RuntimeError('Both teams are not available yet.')
     possession=sit.get('possession'); possession=possession.get('id') if isinstance(possession,dict) else possession
     side=next((s for s,t in teams.items() if t['id']==str(possession)),None)
     down=integer(sit.get('down'),1,4); distance=integer(sit.get('distance'),0,99)
@@ -130,4 +133,7 @@ def live_game(params,fetch):
     mode='goal' if 'goal' in text.lower() and m else 'inches' if ('inches' in text.lower() or distance==0) else 'yards'
     if mode=='yards' and distance is None:down=None
     if state!='in' or quarter=='HALFTIME':side='none';down=None
-    return {'teams':teams,'quarter':quarter,'clock':clock,'possession':side,'down':down,'distance':distance,'mode':mode,'playclock':integer(sit.get('playClock',status.get('playClock')),0,99),'status':desc,'state':state,'fetchedAt':r['fetchedAt'],'stale':r['stale']}
+    try:
+        game_date=datetime.fromisoformat(str(comp.get('date') or e.get('date') or '').replace('Z','+00:00')).astimezone(ZoneInfo('America/New_York')).date().isoformat()
+    except (ValueError,TypeError):game_date=date.fromisoformat(params.get('date',[''])[0]).isoformat()
+    return {'gameDate':game_date,'teams':teams,'quarter':quarter,'clock':clock,'possession':side,'down':down,'distance':distance,'mode':mode,'playclock':integer(sit.get('playClock',status.get('playClock')),0,99),'status':desc,'state':state,'fetchedAt':r['fetchedAt'],'stale':r['stale']}

@@ -14,6 +14,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 from html import escape
 import stats_backend
+import uniforms_backend
 
 HERE = Path(__file__).resolve().parent
 
@@ -339,6 +340,13 @@ class Handler(BaseHTTPRequestHandler):
             if path == '/stats' and not self.trusted_device():
                 return self.respond(self.landing('Sign in to open Live Stats.'),401)
             return self.respond((HERE / 'stats.html').read_bytes())
+        if path == '/api/uniforms':
+            if not self.trusted_device():return self.respond('Unauthorized',401,'text/plain')
+            try:
+                result=uniforms_backend.uniforms(urllib.parse.parse_qs(query))
+                return self.respond(json.dumps(result),ctype='application/json; charset=utf-8')
+            except ValueError as exc:
+                return self.respond(json.dumps({'error':str(exc)}),400,'application/json; charset=utf-8')
         if path in ('/api/stats/games','/api/stats/summary','/api/stats/selection','/api/live-game'):
             try:
                 params=urllib.parse.parse_qs(query)
@@ -438,6 +446,8 @@ class Handler(BaseHTTPRequestHandler):
             for side in ('away', 'home'):
                 d = data[side]
                 cleaned[side] = {k: (bool(d[k]) if isinstance(d.get(k), bool) else str(d.get(k, ''))[:500]) for k in fields}
+                look=str(d.get('uniformLook',''))
+                cleaned[side]['uniformLook']=look if look in ('primary','white','black','rivalry') else ''
                 rank = str(d.get('rank', ''))
                 cleaned[side]['rank'] = rank if rank.isdecimal() and 1 <= int(rank) <= 25 else ''
                 import re
@@ -490,6 +500,8 @@ class Handler(BaseHTTPRequestHandler):
             cleaned['touchdownActive'] = bool(data.get('touchdownActive')) and td_side != 'none' and bool(cleaned['touchdownId']) and cleaned['touchdownUntil'] != 0
             cleaned['touchdownName'] = str(data.get('touchdownName', ''))[:55]
             cleaned['touchdownCode'] = str(data.get('touchdownCode', ''))[:12]
+            look=str(data.get('touchdownLook',''))
+            cleaned['touchdownLook']=look if look in ('primary','white','black','rivalry') else ''
             cleaned['touchdownLogo'] = str(data.get('touchdownLogo', ''))[:500] if str(data.get('touchdownLogo', '')).startswith(('https://','http://')) else ''
             for color_name in ('touchdownBg','touchdownTrim'):
                 color=str(data.get(color_name, ''))[:16]
