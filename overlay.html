@@ -1338,7 +1338,7 @@ function cbsLogoFitStyle(url,college){
 const SC_CHRISTMAS_START=Date.UTC(2026,11,25,5),SC_CHRISTMAS_END=Date.UTC(2026,11,26,5);
 const scChristmasToday=()=>Date.now()>=SC_CHRISTMAS_START&&Date.now()<SC_CHRISTMAS_END;
 // Jerseys affect the panel color, never the team's standard logo.
-const scLegacyJerseyColor=(v)=>v.uniformLook==='white'?'#FFFFFF':v.uniformLook==='black'?'#101820':v.uniformLook==='rivalry'?'#0B162A':v.bgColor;
+const scLegacyJerseyColor=(v)=>v.uniformLook==='black'?'#101820':v.uniformLook==='rivalry'?'#0B162A':v.bgColor;
 window.scLegacyJerseyColor=scLegacyJerseyColor;
 const scLionBlue=(v,s)=>{const bg=scLegacyJerseyColor(v);return bg===v.bgColor?v:{...v,bgColor:bg}};
 const scLightPanel=c=>{const v=hex(c).slice(1);return .299*parseInt(v.slice(0,2),16)+.587*parseInt(v.slice(2,4),16)+.114*parseInt(v.slice(4,6),16)>=160};
