@@ -5,6 +5,7 @@ import hashlib
 import time
 from http.cookies import SimpleCookie
 import json
+import re
 import os
 import secrets
 import threading
@@ -242,14 +243,20 @@ def _college_catalog(force=False):
 PORT = int(os.environ.get('PORT', '8765'))
 HOST = os.environ.get('HOST', '127.0.0.1')
 EDIT_KEY = os.environ.get('SPORTSCAST_CONTROL_KEY') or secrets.token_urlsafe(20)
+# Only a verifier for the separately shared, high-entropy brother code is stored.
+BROTHER_CODE_HASH = 'ac712b163b76cbdc3eddace95a21c2b77e695501eee7b96c03a612a4a3620fd0'
+# Independent signing material: brother session cookies never use the owner's key.
+BROTHER_SESSION_KEY = secrets.token_urlsafe(32)
+BROTHER_STATE_MARKER = 'brother-session'
 PENALTY_TYPES = {'False Start': ('5 YARDS', 'False Start'), 'Offside': ('5 YARDS', 'Offside'), 'Encroachment': ('5 YARDS', 'Encroachment'), 'Neutral Zone Infraction': ('5 YARDS', 'Neutral Zone Infraction'), 'Delay of Game': ('5 YARDS', 'Delay of Game'), 'Illegal Formation': ('5 YARDS', 'Illegal Formation'), 'Illegal Shift / Motion': ('5 YARDS', 'Illegal Shift / Motion'), 'Illegal Substitution / Too Many Men on the Field': ('5 YARDS', 'Too Many Men on Field'), 'Ineligible Receiver Downfield': ('5 YARDS', 'Ineligible Downfield'), 'Running into the Kicker': ('5 YARDS', 'Running into the Kicker'), 'Defensive Holding': ('5 YARDS', 'Defensive Holding'), 'Illegal Use of Hands': ('5 YARDS', 'Illegal Use of Hands'), 'Offensive Holding': ('10 YARDS', 'Offensive Holding'), 'Offensive Pass Interference (OPI)': ('10 YARDS', 'Offensive Pass Interference'), 'Illegal Block in the Back': ('10 YARDS', 'Illegal Block in the Back'), 'Intentional Grounding': ('10 YARDS', 'Intentional Grounding'), 'Illegal Forward Pass': ('10 YARDS', 'Illegal Forward Pass'), 'Roughing the Passer': ('15 YARDS', 'Roughing the Passer'), 'Roughing the Kicker': ('15 YARDS', 'Roughing the Kicker'), 'Face Mask': ('15 YARDS', 'Face Mask'), 'Horse Collar Tackle': ('15 YARDS', 'Horse Collar Tackle'), 'Unnecessary Roughness': ('15 YARDS', 'Unnecessary Roughness'), 'Unsportsmanlike Conduct': ('15 YARDS', 'Unsportsmanlike Conduct'), 'Chop Block / Clipping': ('15 YARDS', 'Chop Block / Clipping'), 'Tripping': ('15 YARDS', 'Tripping'), 'Defensive Pass Interference (DPI)': ('SPOT FOUL', 'Defensive Pass Interference')}
 
 # Cache the latest validated scoreboard on the local service filesystem.
 # Free Render deploys can replace this filesystem; OBS also has browser-side fallback.
 STATE_PATH = Path(os.environ.get('SPORTSCAST_STATE_PATH', str(HERE / '.sportscast-active-game.json')))
-def _load_saved_state():
+ROOM_PATHS = {'owner': STATE_PATH, 'brother': STATE_PATH.with_name(STATE_PATH.stem+'-brother'+STATE_PATH.suffix)}
+def _load_saved_state(path):
     try:
-        value=json.loads(STATE_PATH.read_text(encoding='utf-8'))
+        value=json.loads(path.read_text(encoding='utf-8'))
         if not (isinstance(value,dict) and isinstance(value.get('away'),dict) and isinstance(value.get('home'),dict)):
             return None
         value['design'] = 'fox' if value.get('design') == 'fox' else 'cbs'
@@ -260,17 +267,17 @@ def _load_saved_state():
     except (OSError,ValueError,TypeError):
         return None
 
-def _save_state(value):
+def _save_state(value, path):
     try:
-        STATE_PATH.parent.mkdir(parents=True,exist_ok=True)
-        temp=STATE_PATH.with_name(STATE_PATH.name+'.tmp')
+        path.parent.mkdir(parents=True,exist_ok=True)
+        temp=path.with_name(path.name+'.tmp')
         temp.write_text(json.dumps(value,separators=(',',':')),encoding='utf-8')
-        temp.replace(STATE_PATH)
+        temp.replace(path)
     except OSError:
         pass  # A read-only deployment must still serve live scores normally.
 
-STATE = _load_saved_state()
-VERSION = 1 if STATE else 0
+STATES = {room:_load_saved_state(path) for room,path in ROOM_PATHS.items()}
+VERSIONS = {room:1 if state else 0 for room,state in STATES.items()}
 LOCK = threading.Lock()
 COOKIE_NAME = "sportscast_session"
 COOKIE_DAYS = 30
@@ -291,12 +298,59 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(content)
 
+    @property
+    def room(self):
+        path=self.path.partition('?')[0]
+        return 'brother' if path=='/brother' or path.startswith('/brother/') else 'owner'
+
+    @property
+    def prefix(self):
+        return '/brother' if self.room=='brother' else ''
+
+    @property
+    def cookie_name(self):
+        return COOKIE_NAME+'_brother' if self.room=='brother' else COOKIE_NAME
+
+    @property
+    def signing_key(self):
+        return BROTHER_SESSION_KEY if self.room=='brother' else EDIT_KEY
+
+    def routed_path(self):
+        path, _, query=self.path.partition('?')
+        return path[len(self.prefix):] or '/', query
+
+    def code_matches(self, submitted):
+        if not submitted:
+            return False
+        if self.room=='brother':
+            return hmac.compare_digest(hashlib.sha256(submitted.encode('utf-8')).hexdigest(), BROTHER_CODE_HASH)
+        return hmac.compare_digest(submitted.encode('utf-8'), EDIT_KEY.encode('utf-8'))
+
+    def scoped_html(self, html, controller=False):
+        if self.room=='owner':
+            return html
+        # Only transform local quoted routes; external ESPN/NFL URLs are untouched.
+        html=re.sub(r'''["']/(?:api/|obs(?=/|["'])|stats(?=/|["'])|control(?=["'])|overlay(?=["'])|login(?=["'])|logout(?=["']))''',
+                    lambda m:m.group(0)[0]+'/brother'+m.group(0)[1:],html)
+        # Browser storage must also be isolated even on a shared device.
+        html=html.replace('localStorage.', 'window.scBrotherStorage.')
+        storage = '''<script>window.scBrotherStorage={
+          getItem:function(k){return window.localStorage.getItem("sportscast-brother:"+k)},
+          setItem:function(k,v){return window.localStorage.setItem("sportscast-brother:"+k,v)},
+          removeItem:function(k){return window.localStorage.removeItem("sportscast-brother:"+k)}
+        };</script>'''
+        if '<head>' in html:
+            html=html.replace('<head>','<head>'+storage,1)
+        if controller:
+            html=html.replace('<body>','<body><div style="background:#263b58;color:#e9f4ff;padding:8px 14px;text-align:center;font:700 12px system-ui">BROTHER CONTROLLER · Separate scoreboard</div>',1)
+        return html
+
     def trusted_device(self):
         raw = self.headers.get('Cookie', '')
         try:
             cookies = SimpleCookie()
             cookies.load(raw)
-            morsel = cookies.get(COOKIE_NAME)
+            morsel = cookies.get(self.cookie_name)
             if not morsel:
                 return False
             exp_string, signature = morsel.value.split('.', 1)
@@ -304,7 +358,7 @@ class Handler(BaseHTTPRequestHandler):
             if expiry < int(time.time()) or expiry > int(time.time()) + COOKIE_DAYS * 86400 + 60:
                 return False
             message = 'sportscast-controller-v1|' + exp_string
-            expected = hmac.new(EDIT_KEY.encode(), message.encode(), hashlib.sha256).hexdigest()
+            expected = hmac.new(self.signing_key.encode(), message.encode(), hashlib.sha256).hexdigest()
             return hmac.compare_digest(signature, expected)
         except (ValueError, TypeError):
             return False
@@ -313,15 +367,15 @@ class Handler(BaseHTTPRequestHandler):
         # Cookies are Secure on the public HTTPS site; local development stays usable on HTTP.
         host = self.headers.get('Host', '').split(':')[0].lower()
         is_local = host in ('localhost', '127.0.0.1', '[::1]')
-        attrs = '; Path=/; HttpOnly; SameSite=Lax'
+        attrs = '; Path='+ (self.prefix or '/') +'; HttpOnly; SameSite=Lax'
         if not is_local:
             attrs += '; Secure'
         if clear:
-            return COOKIE_NAME + '=; Max-Age=0' + attrs
+            return self.cookie_name + '=; Max-Age=0' + attrs
         expires = str(int(time.time()) + COOKIE_DAYS * 86400)
         payload = 'sportscast-controller-v1|' + expires
-        signature = hmac.new(EDIT_KEY.encode(), payload.encode(), hashlib.sha256).hexdigest()
-        return COOKIE_NAME + '=' + expires + '.' + signature + '; Max-Age=' + str(COOKIE_DAYS * 86400) + attrs
+        signature = hmac.new(self.signing_key.encode(), payload.encode(), hashlib.sha256).hexdigest()
+        return self.cookie_name + '=' + expires + '.' + signature + '; Max-Age=' + str(COOKIE_DAYS * 86400) + attrs
 
     def redirect(self, path, cookie=None):
         self.send_response(303)
@@ -334,12 +388,11 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        global STATE, VERSION
-        path, _, query = self.path.partition('?')
+        path, query = self.routed_path()
         if path in ('/stats','/obs/stats'):
             if path == '/stats' and not self.trusted_device():
                 return self.respond(self.landing('Sign in to open Live Stats.'),401)
-            return self.respond((HERE / 'stats.html').read_bytes())
+            return self.respond(self.scoped_html((HERE / 'stats.html').read_text(encoding='utf-8')))
         if path == '/api/uniforms':
             if not self.trusted_device():return self.respond('Unauthorized',401,'text/plain')
             try:
@@ -357,11 +410,11 @@ class Handler(BaseHTTPRequestHandler):
                     if not self.trusted_device():return self.respond('Unauthorized',401,'text/plain')
                     result=stats_backend.games(params,_espn_get)
                 elif path.endswith('/summary'):
-                    chosen=stats_backend.selection()
+                    chosen=stats_backend.selection(self.room)
                     if not self.trusted_device() and (not chosen['visible'] or chosen['league']!=params.get('league',[''])[0] or chosen['event']!=params.get('event',[''])[0]):
                         return self.respond('Unauthorized',401,'text/plain')
                     result=stats_backend.summary(params,_espn_get)
-                else:result=stats_backend.selection()
+                else:result=stats_backend.selection(self.room)
                 return self.respond(json.dumps(result),ctype='application/json; charset=utf-8')
             except (ValueError,RuntimeError) as exc:
                 return self.respond(json.dumps({'error':str(exc)}),400 if isinstance(exc,ValueError) else 503,'application/json; charset=utf-8')
@@ -377,62 +430,70 @@ class Handler(BaseHTTPRequestHandler):
             result = _college_catalog(force='refresh=1' in query)
             return self.respond(json.dumps(result), ctype='application/json; charset=utf-8')
         if path == '/api/state':
-            with LOCK: payload = {'version': VERSION, 'state': STATE}
+            with LOCK: payload = {'version': VERSIONS[self.room], 'state': STATES[self.room]}
             return self.respond(json.dumps(payload), ctype='application/json; charset=utf-8')
         if path in ['/obs', '/overlay']:
-            return self.respond((HERE / 'overlay.html').read_bytes())
+            return self.respond(self.scoped_html((HERE / 'overlay.html').read_text(encoding='utf-8')))
         if path == '/logout':
-            return self.redirect('/', cookie=self.session_cookie(clear=True))
+            return self.redirect(self.prefix+'/control', cookie=self.session_cookie(clear=True))
         if path == '/control':
             params = urllib.parse.parse_qs(query)
             submitted = params.get('key', [''])[0]
-            if submitted and hmac.compare_digest(submitted, EDIT_KEY):
+            if submitted and self.room=='owner' and self.code_matches(submitted):
                 # Support old private links, but remove their key from the browser URL.
-                return self.redirect('/control', cookie=self.session_cookie())
+                return self.redirect(self.prefix+'/control', cookie=self.session_cookie())
             if not self.trusted_device():
                 return self.respond(self.landing('Enter the controller code once to remember this browser.'), 401)
             html = (HERE / 'controller.html').read_text(encoding='utf-8')
-            html = html.replace('__SPORTSCAST_KEY__', json.dumps(EDIT_KEY))
+            html = html.replace('__SPORTSCAST_KEY__', json.dumps(BROTHER_STATE_MARKER if self.room=='brother' else EDIT_KEY))
             html = html.replace('</body>', '<div style="max-width:1190px;margin:8px auto 20px;padding:0 12px;text-align:right"><a href="/logout" style="color:#b8d5ff;font:12px system-ui">Sign out of controller</a></div></body>', 1)
-            return self.respond(html)
+            return self.respond(self.scoped_html(html,controller=True))
         if path == '/':
+            if self.room=='brother':return self.redirect('/brother/control')
             return self.respond((HERE / 'index.html').read_bytes()) if (HERE / 'index.html').exists() else self.redirect('/control')
         self.respond('Not found', 404, 'text/plain; charset=utf-8')
 
     def landing(self, warning=''):
         alert = f'<p style="color:#ffb7a2">{escape(warning)}</p>' if warning else ''
-        return '''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sportscast Studio</title>
+        html = '''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sportscast Studio</title>
         <style>body{margin:0;background:#0d1729;color:#eaf2ff;font:15px system-ui,sans-serif;min-height:100vh;display:grid;place-items:center}main{padding:32px;background:#17263e;border:1px solid #3b536f;border-radius:16px;max-width:420px;width:90%;box-sizing:border-box}h1{margin:0 0 8px}p{color:#b5c8df;line-height:1.6}input,button{padding:12px;border-radius:9px;font:inherit}input{background:#09182c;border:1px solid #617495;color:white;width:100%;box-sizing:border-box}button{background:#2b60e0;color:white;border:0;margin-top:12px;cursor:pointer}a{color:#9cc6ff}</style>
         <main><h1>▤ Sportscast Studio</h1><p>Enter your controller code once. This browser will remember you for 30 days. The public OBS overlay is view-only.</p>'''+alert+'''<form action="/login" method="POST"><input name="key" type="password" required placeholder="Controller code" autocomplete="off"/><button>Remember This Device &amp; Open Controls</button></form><p>OBS overlay: <a href="/obs">Open scoreboard-only view</a></p></main></html>'''
+        if self.room=='brother':
+            html=html.replace('▤ Sportscast Studio','▤ Sportscast Studio · Brother').replace('This browser will remember you for 30 days.','Your brother scoreboard is separate. You may need to enter your code again after a server restart.')
+        return self.scoped_html(html)
 
     def do_POST(self):
-        global STATE, VERSION
-        if self.path.partition('?')[0] == '/api/stats/selection':
+        path, _ = self.routed_path()
+        if path == '/api/stats/selection':
             if not self.trusted_device() or self.headers.get('Content-Type','').split(';')[0] != 'application/json':
                 return self.respond('Unauthorized',401,'text/plain')
             try:
                 size=int(self.headers.get('Content-Length','0'))
                 if not 1<=size<=4096:raise ValueError('Invalid request size')
-                result=stats_backend.select(json.loads(self.rfile.read(size)))
+                result=stats_backend.select(json.loads(self.rfile.read(size)), self.room)
                 return self.respond(json.dumps(result),ctype='application/json; charset=utf-8')
             except (ValueError,TypeError) as exc:
                 return self.respond(json.dumps({'error':str(exc)}),400,'application/json; charset=utf-8')
-        if self.path.partition('?')[0] == '/login':
+        if path == '/login':
             try:
                 n = int(self.headers.get('Content-Length', '0'))
                 if n < 1 or n > 4096:
                     raise ValueError('invalid size')
                 form = urllib.parse.parse_qs(self.rfile.read(n).decode('utf-8'))
                 submitted = form.get('key', [''])[0]
-                if not hmac.compare_digest(submitted, EDIT_KEY):
+                if not self.code_matches(submitted):
                     return self.respond(self.landing('That controller code did not match.'), 403)
-                return self.redirect('/control', cookie=self.session_cookie())
+                return self.redirect(self.prefix+'/control', cookie=self.session_cookie())
             except (ValueError, UnicodeError):
                 return self.respond(self.landing('Could not read the controller code.'), 400)
-        if self.path.partition('?')[0] != '/api/state':
+        if path != '/api/state':
             return self.respond('Not found', 404, 'text/plain; charset=utf-8')
         token = self.headers.get('X-Sportscast-Key', '')
-        if not hmac.compare_digest(token, EDIT_KEY):
+        if self.room=='brother':
+            allowed=self.trusted_device() and hmac.compare_digest(token.encode('utf-8'), BROTHER_STATE_MARKER.encode('utf-8'))
+        else:
+            allowed=hmac.compare_digest(token.encode('utf-8'), EDIT_KEY.encode('utf-8'))
+        if not allowed:
             return self.respond('Unauthorized', 401, 'text/plain; charset=utf-8')
         try:
             n = int(self.headers.get('Content-Length', '0'))
@@ -514,19 +575,20 @@ class Handler(BaseHTTPRequestHandler):
             for k in ('clockHidden','playclockHidden','flag'):
                 cleaned[k] = bool(data.get(k, False))
             with LOCK:
-                if cleaned != STATE:
-                    STATE = cleaned
-                    VERSION += 1
-                    _save_state(STATE)
-                version = VERSION
+                room=self.room
+                if cleaned != STATES[room]:
+                    STATES[room] = cleaned
+                    VERSIONS[room] += 1
+                    _save_state(cleaned, ROOM_PATHS[room])
+                version = VERSIONS[room]
             self.respond(json.dumps({'ok': True, 'version': version}), ctype='application/json; charset=utf-8')
         except (ValueError, UnicodeError, KeyError, TypeError) as exc:
             self.respond('Bad state: '+str(exc), 400, 'text/plain; charset=utf-8')
 
     def log_message(self, fmt, *args):
         # Do not print the controller secret embedded in /control URLs.
-        if self.path.partition('?')[0] in ('/control', '/login', '/logout'): return
-        if self.path.startswith('/api/state'): return
+        path, _ = self.routed_path()
+        if path in ('/control', '/login', '/logout','/api/state'): return
         super().log_message(fmt, *args)
 
 if __name__ == '__main__':

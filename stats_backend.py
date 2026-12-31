@@ -5,21 +5,22 @@ from zoneinfo import ZoneInfo
 
 _LOCK = threading.RLock()
 _CACHE = {}
-_SELECTION = {'league':'nfl','event':'','mode':'teams','team':'','category':'','player':'','visible':False}
+_DEFAULT_SELECTION = {'league':'nfl','event':'','mode':'teams','team':'','category':'','player':'','visible':False}
+_SELECTIONS = {room:dict(_DEFAULT_SELECTION) for room in ('owner','brother')}
 _LEAGUES = {'nfl':'nfl','cfb':'college-football'}
 
-def selection():
-    with _LOCK: return dict(_SELECTION)
+def selection(room='owner'):
+    with _LOCK: return dict(_SELECTIONS[room])
 
-def select(payload):
+def select(payload, room='owner'):
     if not isinstance(payload,dict): raise ValueError('Invalid selection')
     out = {k:str(payload.get(k,''))[:120] for k in ('league','event','mode','team','category','player')}
     if out['league'] not in _LEAGUES or out['mode'] not in ('teams','player'): raise ValueError('Invalid league or graphic')
     if not re.fullmatch(r'\d{1,20}',out['event']): raise ValueError('Select a game first')
     if out['mode']=='player' and not all(out[k] for k in ('team','category','player')): raise ValueError('Select a player first')
     out['visible'] = payload.get('visible') is True
-    with _LOCK: _SELECTION.update(out)
-    return selection()
+    with _LOCK: _SELECTIONS[room].update(out)
+    return selection(room)
 
 def cached(path, fetch, ttl):
     with _LOCK:
