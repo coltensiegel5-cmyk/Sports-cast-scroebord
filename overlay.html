@@ -2871,3 +2871,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  background:#f5cf37;color:#171717;
 }
 </style>
+
+<style>
+/* Slightly lower the top edge but keep the footer fixed. The extra padding
+   exactly replaces the height removed from the primary scorebug track. */
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-frame{
+ padding-top:calc(clamp(15px,2.65cqw,34px) + clamp(3px,.42cqw,5px));
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon{
+ height:calc(clamp(32px,4.42cqw,56px) - clamp(3px,.42cqw,5px));
+}
+#nfl-night #nfl26-render[data-renderer="espn"]::after{
+ top:calc(clamp(15px,2.65cqw,34px) + clamp(3px,.42cqw,5px));
+ height:calc(clamp(32px,4.42cqw,56px) - clamp(3px,.42cqw,5px));
+}
+</style>
