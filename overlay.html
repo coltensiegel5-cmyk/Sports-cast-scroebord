@@ -2414,3 +2414,66 @@ img[src*="/ncaa/"][src*="/2294.png"], svg image[href*="/ncaa/"][href*="/2294.png
  color:#fff;font-weight:800;border-left:1px solid #d6e2ed75;padding-left:.55cqw;
 }
 </style>
+
+<style>
+/* Glass finish, a separate graphic treatment for Sportscast. */
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon{
+ background:rgba(9,16,26,.78);
+ box-shadow:0 3px 7px #0009,0 0 1px #d2e4f866;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team{
+ background:
+  linear-gradient(180deg,#ffffff33 0%,#ffffff0d 18%,transparent 37%,#00000035 100%),
+  radial-gradient(ellipse at 36% 0%,#ffffff21,transparent 75%),
+  linear-gradient(102deg,color-mix(in srgb,var(--team) 93%,transparent) 0%,color-mix(in srgb,var(--team) 76%,#0c1726) 68%,#101a29e6 100%);
+ border-bottom:2px solid color-mix(in srgb,var(--team) 86%,#a9c3df);
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team.home{
+ background:
+  linear-gradient(180deg,#ffffff33 0%,#ffffff0d 18%,transparent 37%,#00000035 100%),
+  radial-gradient(ellipse at 64% 0%,#ffffff21,transparent 75%),
+  linear-gradient(258deg,color-mix(in srgb,var(--team) 93%,transparent) 0%,color-mix(in srgb,var(--team) 76%,#0c1726) 68%,#101a29e6 100%);
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-info::before{
+ background:
+ linear-gradient(var(--sc-shine-angle),transparent 65%,#ffffff24 65.2%,#ffffff07 66%,transparent 66.5%,transparent 71%,#ffffff14 71.2%,transparent 72%),
+ repeating-linear-gradient(var(--sc-shine-angle),transparent 0 11px,#ffffff08 11px 12px,transparent 12px 18px);
+ mask-image:none;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team .sc-ribbon-logo{
+ background:
+  linear-gradient(180deg,#fff9 0%,#ffffff12 31%,#26385121 100%),
+  linear-gradient(113deg,color-mix(in srgb,var(--team) 50%,#aabaca) 0%,#f1f5f8 27%,#e0e7ee 65%,color-mix(in srgb,var(--team) 28%,#b5c5d4) 100%);
+ border-top:1px solid #ffffff8c;
+ box-shadow:inset 0 -2px 0 #7d90a77d;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team.home .sc-ribbon-logo{
+ background:
+  linear-gradient(180deg,#fff9 0%,#ffffff12 31%,#26385121 100%),
+  linear-gradient(247deg,color-mix(in srgb,var(--team) 50%,#aabaca) 0%,#f1f5f8 27%,#e0e7ee 65%,color-mix(in srgb,var(--team) 28%,#b5c5d4) 100%);
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-logo::before{
+ background:linear-gradient(112deg,#14223659 0 4%,#e0eaf0aa 4% 6%,transparent 6% 87%,#f5faff80 87% 89%,#263f534d 89% 92%,transparent 92%);
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-ticks{
+ background:linear-gradient(180deg,#323d4e,#101722 36%,#101722 100%);
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team .sc-ribbon-score{
+ background:linear-gradient(180deg,#354256 0%,#202c3b 22%,#141d29 23%,#080e17 90%,#142133 100%);
+ border-inline-start:1px solid #bfd0e332;
+ box-shadow:inset 0 1px 0 #dce9ff59,inset 0 -1px 0 #6d89a54d;
+ text-shadow:0 2px 2px #000c,0 0 5px #d1deea25;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-down{
+ background:linear-gradient(180deg,#ffffff35 0%,#ffffff05 34%,#00000014 100%),var(--pos);
+ color:var(--pos-ink);
+ box-shadow:inset 0 1px 0 #f3f8ff8c,inset 0 -1px 0 #09101e77;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-down[data-flag-slot="true"]{
+ background:#f5cf37;color:#171717;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-footer{
+ background:linear-gradient(180deg,#111b27,#05090f 60%,#080e16);
+ border-top:1px solid #8ba0b57a;
+}
+</style>
