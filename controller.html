@@ -3051,3 +3051,63 @@ img[src*="/ncaa/"][src*="/2294.png"], svg image[href*="/ncaa/"][href*="/2294.png
 #nfl-night #nfl26-render .cbs-scorebug .center-panel .top-row[style*="--down-fg:#171717"] .down-distance{text-shadow:none}
 </style>
 </body></html>
+<style>
+
+/* Constrain the ribbon's grid to its actual track height; no intrinsic image sizes
+   may grow the scorebug. Explicit mirrored team grid keeps names at the ends. */
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon{
+ height:clamp(32px,4.55cqw,57px);grid-template-columns:minmax(0,1fr) 22% minmax(0,1fr);
+ grid-template-rows:minmax(0,1fr);align-items:stretch;isolation:isolate;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team{
+ grid-template-columns:minmax(0,1fr) 6.6cqw 6.5cqw;
+ grid-template-rows:minmax(0,1fr);min-height:0;height:100%;align-items:stretch;gap:0;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team.home{
+ grid-template-columns:6.5cqw 6.6cqw minmax(0,1fr);
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team .sc-ribbon-info{
+ grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:center;
+ min-height:0;min-width:0;height:100%;padding:0 .8cqw;gap:clamp(2px,.32cqw,4px);overflow:hidden;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team.home .sc-ribbon-info{
+ grid-column:3;align-items:flex-end;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-line{
+ width:100%;min-width:0;flex:none;align-items:center;line-height:1.15;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team.home .sc-ribbon-line{
+ flex-direction:row;justify-content:flex-end;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team .sc-ribbon-logo{
+ grid-column:2;grid-row:1;position:relative;height:auto;min-height:0;min-width:0;padding:0;
+ background:linear-gradient(145deg,#f8fafb,#dce4eb);
+ border-left:1px solid #ffffff55;border-right:1px solid #0c182244;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-logo img{
+ position:absolute;inset:0;margin:auto;display:block;
+ width:calc(100% - 6px);height:calc(100% - 5px);
+ max-height:calc(100% - 5px);min-height:0;object-fit:contain;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team .sc-ribbon-score{
+ grid-column:3;grid-row:1;height:auto;min-height:0;min-width:0;display:flex;
+ justify-content:center;align-items:center;line-height:1;font-size:clamp(15px,2.85cqw,36px);
+ overflow:hidden;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team.home .sc-ribbon-score{grid-column:1;}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-center{
+ min-height:0;height:100%;grid-template-rows:minmax(0,46fr) minmax(0,54fr);
+ grid-template-columns:minmax(0,1fr);overflow:hidden;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-down,
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-time{
+ min-height:0;min-width:0;line-height:1;align-items:center;overflow:hidden;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-time{
+ font-size:clamp(8px,1.38cqw,17px);gap:.55cqw;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-pc{
+ line-height:1;padding:0 .25em;
+}
+
+</style>
