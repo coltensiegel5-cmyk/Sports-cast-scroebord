@@ -1369,14 +1369,15 @@ function drawCollegeRibbon(s,a,h,ac,hc,accent,fg,flagMode,down,q,clock,pc,now){
   if(!v.logoHidden)watchLogo(url);
   const logo=v.logoHidden?'':loaded.has(url)?'<img src="'+esc(url)+'" alt="">':'<span>'+esc(code)+'</span>';
   const rank=/^\d{1,2}$/.test(String(v.rank||''))?'<b class="sc-ribbon-rank">'+esc(v.rank)+'</b> ':'';
+  const rec=v.recordHidden?'':'<span class="sc-ribbon-record">'+esc(v.record||'—')+'</span>';
   const ticks=Array.from({length:3},(_,i)=>'<i class="'+(i<num(v.timeoutCount,3)?'on':'')+'"></i>').join('');
-  return '<div class="sc-ribbon-team '+side+'" style="--team:'+color+';--ink:'+(scLightPanel(color)?'#111923':'#fff')+'"><div class="sc-ribbon-logo">'+logo+'</div><div class="sc-ribbon-info"><div class="sc-ribbon-name" title="'+esc(name)+'">'+rank+esc(name)+'</div><div class="sc-ribbon-meta">'+(v.recordHidden?'':'<span>'+esc(v.record||'—')+'</span>')+'<div class="sc-ribbon-ticks" aria-label="'+num(v.timeoutCount,3)+' timeouts">'+ticks+'</div></div></div><div class="sc-ribbon-score" data-role="'+side+'-score"'+motion(side,'scScore',490)+'>'+esc(v.score??0)+'</div></div>';
+  return '<div class="sc-ribbon-team '+side+'" style="--team:'+color+';--ink:'+(scLightPanel(color)?'#111923':'#fff')+'"><div class="sc-ribbon-logo">'+logo+'</div><div class="sc-ribbon-info"><div class="sc-ribbon-line"><div class="sc-ribbon-name" title="'+esc(name)+'">'+rank+esc(name)+'</div>'+rec+'</div><div class="sc-ribbon-ticks" aria-label="'+num(v.timeoutCount,3)+' timeouts">'+ticks+'</div></div><div class="sc-ribbon-score" data-role="'+side+'-score"'+motion(side,'scScore',490)+'>'+esc(v.score??0)+'</div></div>';
  };
  const kind=s.reviewActive?'':s.flag?'flag':s.timeoutActive?'timeout':s.fgActive?'fg':'';
  const event=kind==='flag'?(s.penaltyType?'FLAG · '+(s[s.flagTeam]?.code||'')+' · '+(s.penaltyDisplay||s.penaltyType)+' '+(s.penaltyYards||''):'FLAG · '+(s[s.flagTeam]?.code||'PENALTY')):kind==='timeout'?'TIMEOUT · '+(s.timeoutTeamName||s[s.timeoutSide]?.code||'')+' · '+(s.timeoutRemaining||''):kind==='fg'?(s[s.fgSide]?.code||'')+' · '+(s.fgYards||'—')+' YARD ATTEMPT':'';
  const callout=event?'<div class="sc-ribbon-event '+kind+'"'+motion('event','scEvent',650)+'>'+esc(event.toUpperCase())+'</div>':'';
  const low=/^\d+$/.test(String(pc))&&Number(pc)<=5;
- mount.innerHTML='<div class="sc-ribbon-frame">'+callout+'<div class="sc-ribbon" role="img" aria-label="'+esc('College football scoreboard '+a.code+' '+(a.score??0)+' '+h.code+' '+(h.score??0))+'">'+team(a,'away',ac)+'<div class="sc-ribbon-center"><div class="sc-ribbon-time"><span class="sc-ribbon-quarter">'+esc(q)+'</span><strong>'+esc(clock)+'</strong>'+(pc?'<span class="sc-ribbon-pc'+(low?' low':'')+'">'+esc(pc)+'</span>':'')+'</div><div class="sc-ribbon-down" '+(flagMode?'data-flag-slot="true" ':'')+'style="--pos:'+accent+';--pos-ink:'+fg+'"><span'+motion('down','scDown',430)+'>'+esc(down)+'</span></div></div>'+team(h,'home',hc)+'</div></div>';
+ mount.innerHTML='<div class="sc-ribbon-frame">'+callout+'<div class="sc-ribbon" role="img" aria-label="'+esc('College football scoreboard '+a.code+' '+(a.score??0)+' '+h.code+' '+(h.score??0))+'">'+team(a,'away',ac)+'<div class="sc-ribbon-center"><div class="sc-ribbon-down" '+(flagMode?'data-flag-slot="true" ':'')+'style="--pos:'+accent+';--pos-ink:'+fg+'"><span'+motion('down','scDown',430)+'>'+esc(down)+'</span></div><div class="sc-ribbon-time"><span class="sc-ribbon-quarter">'+esc(q)+'</span><strong>'+esc(clock)+'</strong>'+(pc?'<span class="sc-ribbon-pc'+(low?' low':'')+'">'+esc(pc)+'</span>':'')+'</div></div>'+team(h,'home',hc)+'</div></div>';
 }
 
 function drawCBSComponent(s,a,h,ac,hc,accent,fg,flagMode,down,q,clock,pc,now){
@@ -1481,38 +1482,47 @@ window.drawNFL2026=function(s){
 <style>
 /* Sportscast college ribbon. Scoped independently of FOX and CBS. */
 #nfl-night #nfl26-render[data-renderer="espn"]{container-type:inline-size;max-width:1264px}
-#nfl-night .sc-ribbon-frame{position:relative;box-sizing:border-box;width:100%;padding-top:clamp(14px,2.3cqw,28px);font-family:Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;line-height:1;}
+#nfl-night .sc-ribbon-frame{position:relative;box-sizing:border-box;width:100%;padding-top:clamp(13px,2.1cqw,24px);font-family:Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;line-height:1;}
 #nfl-night .sc-ribbon-frame *{box-sizing:border-box}
-#nfl-night .sc-ribbon{display:grid;grid-template-columns:minmax(0,1fr) 24% minmax(0,1fr);height:clamp(34px,5.7cqw,72px);background:#111823;color:white;box-shadow:0 3px 8px #0009;border:1px solid #9aadc044;overflow:hidden;border-radius:5px;}
-#nfl-night .sc-ribbon-team{display:grid;grid-template-columns:6.2cqw minmax(0,1fr) 6.2cqw;position:relative;min-width:0;align-items:center;gap:.55cqw;border-top:clamp(2px,.34cqw,4px) solid var(--team);background:linear-gradient(115deg,color-mix(in srgb,var(--team) 78%,#111823),#151b25 90%);}
-#nfl-night .sc-ribbon-team.home{grid-template-columns:6.2cqw minmax(0,1fr) 6.2cqw;background:linear-gradient(245deg,color-mix(in srgb,var(--team) 78%,#111823),#151b25 90%);}
+#nfl-night .sc-ribbon{display:grid;grid-template-columns:minmax(0,1fr) 22% minmax(0,1fr);height:clamp(28px,4.25cqw,54px);background:#111823;color:white;box-shadow:0 3px 8px #0009;border:1px solid #9aadc044;overflow:hidden;border-radius:3px;}
+#nfl-night .sc-ribbon-team{display:grid;grid-template-columns:5.5cqw minmax(0,1fr) 6.1cqw;position:relative;min-width:0;align-items:center;gap:.55cqw;border-bottom:clamp(2px,.3cqw,4px) solid var(--team);background:linear-gradient(90deg,color-mix(in srgb,var(--team) 87%,#111823),#151b25);}
+#nfl-night .sc-ribbon-team.home{grid-template-columns:5.5cqw minmax(0,1fr) 6.1cqw;background:linear-gradient(270deg,color-mix(in srgb,var(--team) 87%,#111823),#151b25);}
 #nfl-night .sc-ribbon-logo{height:100%;padding:.45cqw;display:grid;place-items:center;overflow:hidden;background:#eef2f5;color:#182231;}
 #nfl-night .sc-ribbon-logo img{display:block;width:100%;height:100%;min-height:0;object-fit:contain;}
 #nfl-night .sc-ribbon-logo span{font-size:clamp(7px,1.25cqw,14px);font-weight:900}
-#nfl-night .sc-ribbon-info{min-width:0;display:grid;gap:.45cqw;text-align:left;text-shadow:0 1px 3px #000}
-#nfl-night .sc-ribbon-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(8px,1.55cqw,20px);font-weight:900;letter-spacing:.015em}
-#nfl-night .sc-ribbon-rank{font-size:.74em;color:#e1e8f0;background:#080e17;padding:.12em .28em;border-radius:2px;vertical-align:.08em}
+#nfl-night .sc-ribbon-info{min-width:0;display:grid;gap:.36cqw;text-align:left;text-shadow:0 1px 3px #000}
+#nfl-night .sc-ribbon-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(8px,1.43cqw,18px);font-weight:900;letter-spacing:.015em}
+#nfl-night .sc-ribbon-rank{font-size:.74em;color:#e1e8f0;background:#080e17;padding:.1em .25em;border-radius:2px;vertical-align:.08em}
 #nfl-night .sc-ribbon-meta{display:flex;align-items:center;gap:.65cqw;font-weight:700;font-size:clamp(7px,.95cqw,12px);color:#edf1f8}
 #nfl-night .sc-ribbon-ticks{display:flex;align-items:center;gap:.3cqw}
 #nfl-night .sc-ribbon-ticks i{display:block;width:1.05cqw;height:clamp(1px,.24cqw,3px);background:#ffffff30;border-radius:1px}
 #nfl-night .sc-ribbon-ticks i.on{background:#fff}
-#nfl-night .sc-ribbon-score{height:100%;min-width:0;display:grid;place-items:center;font-size:clamp(17px,3.35cqw,42px);font-weight:900;letter-spacing:-.05em;background:#0b111bc7;border-inline-start:1px solid #ffffff26}
+#nfl-night .sc-ribbon-score{height:100%;min-width:0;display:grid;place-items:center;font-size:clamp(16px,3.05cqw,38px);font-weight:900;letter-spacing:-.05em;background:#0b111bc7;border-inline-start:1px solid #ffffff26}
 #nfl-night .sc-ribbon-team.home .sc-ribbon-logo{grid-column:3;grid-row:1}
 #nfl-night .sc-ribbon-team.home .sc-ribbon-info{grid-column:2;grid-row:1;text-align:right}
 #nfl-night .sc-ribbon-team.home .sc-ribbon-meta{justify-content:flex-end;flex-direction:row-reverse}
 #nfl-night .sc-ribbon-team.home .sc-ribbon-score{grid-column:1;grid-row:1;border-inline-start:0;border-inline-end:1px solid #ffffff26}
-#nfl-night .sc-ribbon-center{min-width:0;display:grid;grid-template-rows:56% 44%;background:#10151e;border-inline:1px solid #000;}
-#nfl-night .sc-ribbon-time{display:flex;gap:.65cqw;align-items:center;justify-content:center;white-space:nowrap;font-size:clamp(8px,1.55cqw,20px);font-weight:800;}
+#nfl-night .sc-ribbon-center{min-width:0;display:grid;grid-template-rows:46% 54%;background:#10151e;border-inline:1px solid #000;}
+#nfl-night .sc-ribbon-time{display:flex;gap:.65cqw;align-items:center;justify-content:center;white-space:nowrap;font-size:clamp(8px,1.43cqw,18px);font-weight:800;}
 #nfl-night .sc-ribbon-time strong{font-size:1.14em;}
 #nfl-night .sc-ribbon-quarter{font-size:.8em;color:#d7e0ea}
 #nfl-night .sc-ribbon-pc{font-size:.8em;padding:.15em .35em;border:1px solid #8793a666;border-radius:3px;color:#f0e7d4}
 #nfl-night .sc-ribbon-pc.low{border-color:#ff5858;color:#ff7474}
-#nfl-night .sc-ribbon-down{min-width:0;display:grid;place-items:center;background:var(--pos);color:var(--pos-ink);font-size:clamp(7px,1.28cqw,16px);font-weight:900;letter-spacing:.045em;white-space:nowrap;overflow:hidden}
+#nfl-night .sc-ribbon-down{min-width:0;display:grid;place-items:center;background:var(--pos);color:var(--pos-ink);font-size:clamp(7px,1.25cqw,16px);font-weight:900;letter-spacing:.045em;white-space:nowrap;overflow:hidden}
 #nfl-night .sc-ribbon-down span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #nfl-night .sc-ribbon-event{position:absolute;top:0;left:16%;width:68%;height:clamp(13px,2.1cqw,26px);display:grid;place-items:center;background:#111823;color:#fff;font-size:clamp(8px,1.15cqw,14px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:4px 4px 0 0;}
 #nfl-night .sc-ribbon-event.flag{background:#f5cf37;color:#171717}
 #nfl-night #nn-design-espn[hidden],#nfl-night #nn-setting-design option[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){#nfl-night .sc-ribbon-frame *{animation:none!important}}
+
+#nfl-night .sc-ribbon-line{display:flex;min-width:0;align-items:baseline;gap:.45cqw;white-space:nowrap}
+#nfl-night .sc-ribbon-record{flex:none;font-size:clamp(7px,.89cqw,11px);font-weight:700;color:#eef1f5}
+#nfl-night .sc-ribbon-team.home .sc-ribbon-line{justify-content:flex-end;flex-direction:row-reverse}
+#nfl-night .sc-ribbon-team.home .sc-ribbon-ticks{justify-content:flex-end}
+#nfl-night .sc-ribbon-score{border-inline-start:1px solid #ffffff30}
+#nfl-night .sc-ribbon-time{line-height:1}
+#nfl-night .sc-ribbon-logo img{max-height:100%}
+#nfl-night .sc-ribbon-down{border-inline:1px solid #ffffff24}
 </style>
 </head><body><div id="nfl-night" data-sport="nfl" data-design="cbs" data-possession="none" class="awaiting-saved-game"><div class="stage" id="nn-stage"><div class="touchdown-overlay" id="nn-touchdown-overlay" hidden aria-live="polite" aria-label="Touchdown animation">
   <img class="td-logo" id="nn-touchdown-logo" alt=""/>
