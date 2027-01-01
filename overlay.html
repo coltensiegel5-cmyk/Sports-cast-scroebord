@@ -1676,6 +1676,13 @@ function initialState(){
     timeoutActive:false,reviewActive:false,fgActive:false,touchdownActive:false,demo:true};
 }
 let hasReceivedLiveState=false;
+const collegeRibbonPreview=new URLSearchParams(location.search).get('preview')==='college-ribbon';
+if(collegeRibbonPreview){
+ // Read-only local fixture for inspecting the new layout, never modifies the live game or cached OBS state.
+ const sample=initialState();
+ const team=(base,code,name,id,bg,trim,rank,record)=>({...base,code,name,teamId:id,bgColor:bg,trimColor:trim,rank,record,logoHidden:false,recordHidden:false,logoUrl:'https://a.espncdn.com/i/teamlogos/ncaa/500/'+id+'.png'});
+ draw({...sample,sport:'cfb',design:'espn',demo:false,away:team(sample.away,'IND','Indiana','84','#990000','#EEEDDD','10','11-1'),home:team(sample.home,'ND','Notre Dame','87','#0C2340','#C99700','7','11-1'),possession:'away',clock:'14:54',quarter:'1ST',playclock:'40',playclockHidden:false,cfbDown:'1ST & 10',cfbDownHidden:false});
+}else{
 try{
   const prior=JSON.parse(localStorage.getItem(OBS_CACHE_KEY)||'null');
   if(usableState(prior)){draw(prior);hasReceivedLiveState=true}
@@ -1694,6 +1701,7 @@ async function poll(){
   }catch(e){ /* Keep the last successfully rendered scoreboard visible. */ }
 }
 poll();setInterval(poll,750);
+}
 })();
 </script><style>
 /* ABC / ESPN classic typography: original vector numerals, no external font dependency. */
