@@ -1347,23 +1347,26 @@ for(const boundary of [SC_NEW_YEAR_START,SC_NEW_YEAR_END]){
  const wait=boundary-Date.now();if(wait>0&&wait<2147483000)setTimeout(()=>{prev='';if(lastState)window.drawNFL2026(lastState)},wait+20);
 }
 function scNewYearGraphic(x,y,w,h,now){
- const gold='#f9dc89',colors=[gold,'#78cce8','#f5e6bf','#d3b7ff',gold,'#9fe5ed'];
- const locations=[[38,25,13],[100,20,20],[168,27,13],[232,17,15],[286,29,12],[614,29,12],[668,17,15],[732,27,13],[800,20,20],[862,25,13]];
+ const gold='#ffc94e',colors=[gold,'#3ad9ff','#ff7fa3','#c18cff',gold,'#69e5e5'];
+ const locations=[[37,24,15],[103,23,21],[170,25,15],[235,19,18],[294,27,13],[606,27,13],[665,19,18],[730,25,15],[797,23,21],[863,24,15]];
  let sparks='';
  for(let i=0;i<locations.length;i++){
    const [cx,cy,r]=locations[i],color=colors[i%colors.length];let rays='';
    for(let j=0;j<12;j++){const a=j*Math.PI/6+(i%2?0.13:0),q=r*(j%3===0?.76:1);
-     const x1=Math.cos(a)*q*.47,y1=Math.sin(a)*q*.47,x2=Math.cos(a)*q,y2=Math.sin(a)*q;
-     rays+='<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+' L'+x2.toFixed(1)+' '+y2.toFixed(1)+'" stroke="'+color+'" stroke-width="1.25" stroke-linecap="round"/><circle cx="'+(x2*1.15).toFixed(1)+'" cy="'+(y2*1.15).toFixed(1)+'" r=".85" fill="'+color+'"/>';
+     const x1=Math.cos(a)*q*.32,y1=Math.sin(a)*q*.32,x2=Math.cos(a)*q,y2=Math.sin(a)*q;
+     const line='M'+x1.toFixed(1)+' '+y1.toFixed(1)+' L'+x2.toFixed(1)+' '+y2.toFixed(1);
+     rays+='<path d="'+line+'" stroke="#1b1425" stroke-opacity=".78" stroke-width="4.4" stroke-linecap="round"/><path d="'+line+'" stroke="'+color+'" stroke-width="2.8" stroke-linecap="round"/><circle cx="'+(x2*1.09).toFixed(1)+'" cy="'+(y2*1.09).toFixed(1)+'" r="1.55" fill="'+color+'" stroke="#291e2b" stroke-width=".55"/>';
    }
    const phase=-(((now+i*680)%5300)/1000);
-   sparks+='<g transform="translate('+cx+' '+cy+')"><g class="sc-ny-burst" style="--ny-delay:'+phase+'s">'+rays+'<circle r="1.4" fill="#fff7d7"/></g></g>';
+   sparks+='<g transform="translate('+cx+' '+cy+')"><g class="sc-ny-burst" style="--ny-delay:'+phase+'s">'+rays+'<circle r="2.4" fill="#fff6c8" stroke="#382620" stroke-width=".85"/></g></g>';
  }
- const stars=[[60,10],[142,40],[200,6],[261,12],[314,21],[586,21],[639,12],[700,6],[758,40],[840,10]].map(([a,b],i)=>'<path d="M'+a+' '+(b-3)+' v6 M'+(a-3)+' '+b+' h6" stroke="'+(i%3?'#f9dc89':'#c9e9fc')+'" stroke-width=".9" stroke-linecap="round" opacity=".72"/>').join('');
- return '<g class="sc-ny-art" transform="translate('+x+' '+y+') scale('+(w/900)+' '+(h/46)+')" pointer-events="none" aria-hidden="true">'+sparks+stars+'<path d="M326 27 H374 M526 27 H574" stroke="#d7be79" stroke-width="1" opacity=".65"/><text x="450" y="15" fill="#fff3cb" font-family="Arial, sans-serif" font-size="11.4" font-weight="800" letter-spacing="2.4" text-anchor="middle" paint-order="stroke" stroke="#15151d" stroke-width="1.5">HAPPY NEW YEAR</text><text x="450" y="39" fill="#ffe3a0" font-family="Arial, sans-serif" font-size="26" font-weight="900" letter-spacing="3.5" text-anchor="middle" paint-order="stroke" stroke="#28221a" stroke-width="1.8">2027</text></g>';
+ const stars=[[62,9],[140,38],[200,6],[261,10],[316,21],[584,21],[639,10],[700,6],[760,38],[838,9]].map(([a,b],i)=>'<path d="M'+a+' '+(b-4)+' v8 M'+(a-4)+' '+b+' h8" stroke="#322025" stroke-width="3" stroke-linecap="round"/><path d="M'+a+' '+(b-4)+' v8 M'+(a-4)+' '+b+' h8" stroke="'+(i%3?gold:'#88e1ff')+'" stroke-width="1.8" stroke-linecap="round"/>').join('');
+ const trim='<path d="M2 44H898" stroke="#3c2819" stroke-width="4" stroke-linecap="round"/><path d="M3 43H897" stroke="#ffc94e" stroke-width="2.6" stroke-linecap="round"/>';
+ const plaque='<path d="M348 44V12Q348 2 358 2H542Q552 2 552 12V44Z" fill="#121723" stroke="#eebc4e" stroke-width="2.1"/><path d="M354 9H546" stroke="#f8e2a4" stroke-opacity=".6" stroke-width=".85"/><text x="450" y="16" fill="#fff2c4" font-family="Arial Black, Arial, sans-serif" font-size="12.5" font-weight="900" letter-spacing="1.2" text-anchor="middle" stroke="#fff2c4" stroke-width=".35" paint-order="stroke">HAPPY NEW YEAR</text><text x="450" y="39" fill="#ffd570" font-family="Arial Black, Arial, sans-serif" font-size="27" font-weight="900" letter-spacing="2.5" text-anchor="middle" stroke="#ffd570" stroke-width=".7" paint-order="stroke">2027</text>';
+ return '<g class="sc-ny-art" transform="translate('+x+' '+y+') scale('+(w/900)+' '+(h/46)+')" pointer-events="none" aria-hidden="true">'+sparks+stars+trim+plaque+'</g>';
 }
 function scNewYearHeader(now){
- return '<svg class="sc-new-year-header" viewBox="0 0 900 46" preserveAspectRatio="xMidYMid meet" focusable="false" role="img" aria-label="Happy New Year 2027">'+scNewYearGraphic(0,0,900,46,now)+'</svg>';
+ return '<svg class="sc-new-year-header" viewBox="0 0 900 46" preserveAspectRatio="none" focusable="false" role="img" aria-label="Happy New Year 2027">'+scNewYearGraphic(0,0,900,46,now)+'</svg>';
 }
 
 // Jerseys affect the panel color, never the team's standard logo.
@@ -1450,7 +1453,7 @@ function sizeCBS(){
  if(!mount||mount.dataset.renderer!=='cbs')return;
  const w=mount.clientWidth||548;
  const overlay=true;
- const ratio=Math.min(w/610, overlay?Math.max(.25,window.innerHeight*.98/(scNewYearToday()?158:scChristmasToday()?139:122)):Infinity);
+ const ratio=Math.min(w/610, overlay?Math.max(.25,window.innerHeight*.98/(scNewYearToday()?162:scChristmasToday()?139:122)):Infinity);
  mount.style.setProperty('--sc-cbs-scale',String(Math.max(.25,ratio)));
 }
 window.drawNFL2026=function(s){
@@ -1501,10 +1504,10 @@ window.drawNFL2026=function(s){
  const scoreTop=8;
  // Penalty and field-goal strips sit 4 units above each design's tallest element.
  // Timeout/demo retain their prior lower position.
- const raised=eventKind==='flag'||eventKind==='fg', eventY=raised?scoreTop-(christmas?46:28):(s.sport==='cfb'?190:169);
+ const raised=eventKind==='flag'||eventKind==='fg', eventY=raised?scoreTop-(newYear?76:christmas?46:28):(s.sport==='cfb'?190:169);
  if(event){g+=rect(180,eventY,540,24,eventKind==='flag'?'#e5c235':'#101827','rx="4" data-sc-callout="true"')+text(450,eventY+17,event.toUpperCase(),Math.min(15,Math.max(10,Math.floor(510/(event.length*.60)))),`fill="${eventKind==='flag'?'#101010':'#fff'}" data-sc-event="true"`)}
  if(christmas)g+=scChristmasLights(46,-10,808,30);
- if(newYear)g+=scNewYearGraphic(0,-76,900,44,scNow);
+ if(newYear)g+=scNewYearGraphic(0,-38,900,46,scNow);
  const viewBox=newYear?(s.sport==='cfb'?'0 -76 900 298':'0 -76 900 276'):christmas?(s.sport==='cfb'?'0 -46 900 268':'0 -46 900 246'):(s.sport==='cfb'?'0 -28 900 250':'0 -28 900 228');
  mount.innerHTML=`<svg viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(d)} scoreboard ${esc(a.code)} ${esc(a.score)} ${esc(h.code)} ${esc(h.score)}"><defs>${defs}</defs><g font-family="Arial, Helvetica, sans-serif" font-weight="800" fill="#fff" style="font-variant-numeric:tabular-nums">${g}</g></svg>`;
  scDecorate(mount.firstElementChild,s,d,a,h,pos,down,clock,pc,q,event,scNow);
@@ -2923,15 +2926,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </style>
 
 <style>
-/* New Year's Day: reserve the top area for fireworks, with a separate event row below. */
-#nfl-night #nfl26-render .sc-new-year-header{position:absolute;left:0;top:0;width:100%;height:32px;max-height:none;display:block;pointer-events:none;overflow:visible;z-index:2;filter:drop-shadow(0 1px 2px #0009)}
-#nfl-night #nfl26-render .sc-cbs-frame.sc-new-year-frame{padding-top:54px}
-#nfl-night #nfl26-render .sc-cbs-frame.sc-new-year-frame .sc-cbs-callout.raised{top:36px}
-#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-frame.sc-new-year-frame{--ny-h:clamp(22px,3.65cqw,46px);padding-top:calc(clamp(15px,2.65cqw,34px) + clamp(3px,.42cqw,5px) + var(--ny-h))}
-#nfl-night #nfl26-render[data-renderer="espn"] .sc-new-year-header{height:var(--ny-h)}
-#nfl-night #nfl26-render[data-renderer="espn"] .sc-new-year-frame .sc-ribbon-event{top:var(--ny-h)}
-#nfl-night #nfl26-render[data-renderer="espn"][data-newyear="true"]::after{top:calc(clamp(15px,2.65cqw,34px) + clamp(3px,.42cqw,5px) + clamp(22px,3.65cqw,46px))}
+/* New Year's Day: border-mounted art, with penalty and field-goal strips above it. */
+#nfl-night #nfl26-render .sc-new-year-header{position:absolute;left:0;top:18px;width:100%;height:40px;max-height:none;display:block;pointer-events:none;overflow:visible;z-index:2;filter:drop-shadow(0 1px 2px #0009)}
+#nfl-night #nfl26-render .sc-cbs-frame.sc-new-year-frame{padding-top:58px}
+#nfl-night #nfl26-render .sc-cbs-frame.sc-new-year-frame .sc-cbs-callout.raised{top:0}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-frame.sc-new-year-frame{--ny-h:clamp(26px,4.1cqw,52px);--ny-event:calc(clamp(15px,2.65cqw,34px) + clamp(3px,.42cqw,5px));padding-top:calc(var(--ny-event) + var(--ny-h))}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-new-year-header{top:var(--ny-event);height:var(--ny-h)}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-new-year-frame .sc-ribbon-event{top:0}
+#nfl-night #nfl26-render[data-renderer="espn"][data-newyear="true"]::after{top:calc(clamp(15px,2.65cqw,34px) + clamp(3px,.42cqw,5px) + clamp(26px,4.1cqw,52px))}
 #nfl-night #nfl26-render .sc-ny-burst{transform-box:fill-box;transform-origin:center;animation:scNyFirework 5.3s ease-out var(--ny-delay) infinite}
-@keyframes scNyFirework{0%,100%{opacity:.2;transform:scale(.55)}26%{opacity:.94;transform:scale(1)}68%{opacity:.65;transform:scale(1.08)}}
+@keyframes scNyFirework{0%,100%{opacity:.56;transform:scale(.76)}26%{opacity:1;transform:scale(1)}68%{opacity:.8;transform:scale(1.04)}}
 @media(prefers-reduced-motion:reduce){#nfl-night #nfl26-render .sc-ny-burst{animation:none;opacity:.85;transform:none}}
 </style>
