@@ -1371,13 +1371,13 @@ function drawCollegeRibbon(s,a,h,ac,hc,accent,fg,flagMode,down,q,clock,pc,now){
   const rank=/^\d{1,2}$/.test(String(v.rank||''))?'<b class="sc-ribbon-rank">'+esc(v.rank)+'</b> ':'';
   const rec=v.recordHidden?'':'<span class="sc-ribbon-record">'+esc(v.record||'—')+'</span>';
   const ticks=Array.from({length:3},(_,i)=>'<i class="'+(i<num(v.timeoutCount,3)?'on':'')+'"></i>').join('');
-  return '<div class="sc-ribbon-team '+side+'" style="--team:'+color+';--ink:'+(scLightPanel(color)?'#111923':'#fff')+'"><div class="sc-ribbon-logo">'+logo+'</div><div class="sc-ribbon-info"><div class="sc-ribbon-line"><div class="sc-ribbon-name" title="'+esc(name)+'">'+rank+esc(name)+'</div>'+rec+'</div></div><div class="sc-ribbon-ticks" aria-label="'+num(v.timeoutCount,3)+' timeouts">'+ticks+'</div><div class="sc-ribbon-score" data-role="'+side+'-score"'+motion(side,'scScore',490)+'>'+esc(v.score??0)+'</div></div>';
+  return '<div class="sc-ribbon-team '+side+'" style="--team:'+color+';--ink:'+(scLightPanel(color)?'#111923':'#fff')+'"><div class="sc-ribbon-logo">'+logo+'</div><div class="sc-ribbon-info"><div class="sc-ribbon-line"><div class="sc-ribbon-name" title="'+esc(name)+'">'+rank+esc(name)+'</div>'+rec+'</div></div><div class="sc-ribbon-ticks" aria-label="'+num(v.timeoutCount,3)+' timeouts">'+ticks+'</div><div class="sc-ribbon-score" data-role="'+side+'-score"'+motion(side,'scScore',490)+'><span>'+esc(v.score??0)+'</span></div></div>';
  };
  const kind=s.reviewActive?'':s.flag?'flag':s.timeoutActive?'timeout':s.fgActive?'fg':'';
  const event=kind==='flag'?(s.penaltyType?'FLAG · '+(s[s.flagTeam]?.code||'')+' · '+(s.penaltyDisplay||s.penaltyType)+' '+(s.penaltyYards||''):'FLAG · '+(s[s.flagTeam]?.code||'PENALTY')):kind==='timeout'?'TIMEOUT · '+(s.timeoutTeamName||s[s.timeoutSide]?.code||'')+' · '+(s.timeoutRemaining||''):kind==='fg'?(s[s.fgSide]?.code||'')+' · '+(s.fgYards||'—')+' YARD ATTEMPT':'';
  const callout=event?'<div class="sc-ribbon-event '+kind+'"'+motion('event','scEvent',650)+'>'+esc(event.toUpperCase())+'</div>':'';
  const low=/^\d+$/.test(String(pc))&&Number(pc)<=5;
- mount.innerHTML='<div class="sc-ribbon-frame">'+callout+'<div class="sc-ribbon" role="img" aria-label="'+esc('College football scoreboard '+a.code+' '+(a.score??0)+' '+h.code+' '+(h.score??0))+'">'+team(a,'away',ac)+'<div class="sc-ribbon-center"><div class="sc-ribbon-down" '+(flagMode?'data-flag-slot="true" ':'')+'style="--pos:'+accent+';--pos-ink:'+fg+'"><span'+motion('down','scDown',430)+'>'+esc(down)+'</span></div><div class="sc-ribbon-time"><span class="sc-ribbon-quarter">'+esc(q)+'</span><strong>'+esc(clock)+'</strong>'+(pc?'<span class="sc-ribbon-pc'+(low?' low':'')+'">'+esc(pc)+'</span>':'')+'</div></div>'+team(h,'home',hc)+'</div><div class="sc-ribbon-footer"><b>SPORTSCAST</b><span>COLLEGE FOOTBALL</span></div></div>';
+ mount.innerHTML='<div class="sc-ribbon-frame">'+callout+'<div class="sc-ribbon" role="img" aria-label="'+esc('College football scoreboard '+a.code+' '+(a.score??0)+' '+h.code+' '+(h.score??0))+'">'+team(a,'away',ac)+'<div class="sc-ribbon-center"><div class="sc-ribbon-down" '+(flagMode?'data-flag-slot="true" ':'')+'style="--pos:'+accent+';--pos-ink:'+fg+'"><span'+motion('down','scDown',430)+'>'+esc(down)+'</span></div><div class="sc-ribbon-time"><span class="sc-ribbon-quarter">'+esc(q)+'</span><strong>'+esc(clock)+'</strong>'+(pc?'<span class="sc-ribbon-pc'+(low?' low':'')+'">'+esc(pc)+'</span>':'')+'</div></div>'+team(h,'home',hc)+'</div><div class="sc-ribbon-footer"><b>SportsCast</b><span>CFP Quarter Final</span></div></div>';
 }
 
 function drawCBSComponent(s,a,h,ac,hc,accent,fg,flagMode,down,q,clock,pc,now){
@@ -2338,5 +2338,79 @@ img[src*="/ncaa/"][src*="/2294.png"], svg image[href*="/ncaa/"][href*="/2294.png
 }
 #nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-footer span{
  color:#c8d6e4;border-left:1px solid #8aa1b780;padding-left:.7cqw;
+}
+</style>
+
+<style>
+/* Sportscast postseason presentation: wider lettering, machined corners,
+   and a readable event identification strip. */
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon{
+ grid-template-columns:minmax(0,1fr) 18% minmax(0,1fr);
+ height:clamp(32px,4.42cqw,56px);
+ border-radius:0;position:relative;border-inline:0;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team.away{
+ clip-path:polygon(clamp(3px,.69cqw,9px) 0,100% 0,100% 100%,clamp(3px,.69cqw,9px) 100%,0 81%,0 19%);
+ border-radius:0;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team.home{
+ clip-path:polygon(0 0,calc(100% - clamp(3px,.69cqw,9px)) 0,100% 19%,100% 81%,calc(100% - clamp(3px,.69cqw,9px)) 100%,0 100%);
+ border-radius:0;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team.away::after,
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team.home::after{
+ content:"";position:absolute;top:0;bottom:0;width:clamp(4px,1.1cqw,14px);pointer-events:none;
+ background:linear-gradient(100deg,#fff4,#fff0 70%),linear-gradient(180deg,#d9eaff40,#08152560);
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team.away::after{left:0}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team.home::after{right:0;transform:scaleX(-1)}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-name{
+ font-family:"Arial Black","DejaVu Sans",Arial,sans-serif;
+ font-size:clamp(8px,1.57cqw,20px);
+ font-weight:900;letter-spacing:.026em;
+ -webkit-text-stroke:.35px currentColor;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-rank{
+ font-family:"DejaVu Sans",Arial,sans-serif;font-size:.73em;letter-spacing:0;-webkit-text-stroke:0;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-record{
+ font-family:"DejaVu Sans",Arial,sans-serif;font-size:clamp(7px,.92cqw,12px);letter-spacing:-.06em;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-score{
+ font-family:"Arial Black","DejaVu Sans",Arial,sans-serif;
+ font-size:clamp(16px,3.05cqw,38px);
+ font-weight:900;letter-spacing:-.06em;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-score span{
+ display:block;transform:scaleX(1.17);line-height:1;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-down{
+ clip-path:polygon(5% 0,95% 0,100% 38%,100% 100%,0 100%,0 38%);
+ font-family:"Arial Black","DejaVu Sans",Arial,sans-serif;
+ font-size:clamp(8px,1.34cqw,17px);font-weight:900;
+ letter-spacing:.065em;-webkit-text-stroke:.18px currentColor;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-time{
+ font-family:"DejaVu Sans",Arial,sans-serif;gap:.4cqw;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-time strong{
+ font-weight:900;letter-spacing:.025em;font-size:1.14em;-webkit-text-stroke:.2px currentColor;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-footer{
+ height:clamp(12px,1.63cqw,21px);
+ color:#fff;background:#090c11;
+ border:0;border-top:1px solid #8fa0b35e;
+ clip-path:polygon(0 0,100% 0,calc(100% - clamp(3px,.6cqw,8px)) 100%,clamp(3px,.6cqw,8px) 100%);
+ border-radius:0;
+ font-family:"Arial Black","DejaVu Sans",Arial,sans-serif;
+ font-size:clamp(8px,1.12cqw,14px);
+ font-weight:800;letter-spacing:.035em;text-transform:uppercase;
+ gap:.55cqw;line-height:1;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-footer b{
+ color:#fff;font-weight:900;letter-spacing:.055em;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-footer span{
+ color:#fff;font-weight:800;border-left:1px solid #d6e2ed75;padding-left:.55cqw;
 }
 </style>
