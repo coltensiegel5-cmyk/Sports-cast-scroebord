@@ -1248,7 +1248,7 @@ function scAnim(el,kind,name,duration,now){const start=scStarts[kind];if(start==
 function scDecorate(svg,s,d,a,h,pos,down,clock,pc,q,event,now){
  const cfg=SCFX[d]||SCFX.cbs,ns='http://www.w3.org/2000/svg';svg.dataset.broadcastMotion='on';svg.style.setProperty('--sweep-duration',cfg.speed+'s');svg.style.setProperty('--sweep-phase',-((now-scEpoch)/1000%cfg.speed)+'s');
  const defs=svg.querySelector('defs'),layer=svg.querySelector('g');
- const maskSide=s.flag&&!s.reviewActive&&['away','home'].includes(s.flagTeam)?s.flagTeam:pos;
+ const maskSide=s.flag&&!s.reviewActive?(['away','home'].includes(s.flagTeam)?s.flagTeam:'none'):pos;
  const mask=d==='fox'?`<rect x="${maskSide==='home'?515:maskSide==='away'?122:318}" y="8" width="266" height="40" fill="white"/><rect x="382" y="63" width="136" height="81" rx="3" fill="white"/>`:cfg.mask;
  defs.insertAdjacentHTML('beforeend',`<mask id="sc-fx-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="900" height="200">${mask}</mask><linearGradient id="sc-toplight" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="${cfg.tint}" stop-opacity=".7"/><stop offset=".16" stop-color="${cfg.tint}" stop-opacity=".13"/><stop offset=".49" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient><radialGradient id="sc-spot"><stop stop-color="${cfg.tint}" stop-opacity=".65"/><stop offset=".46" stop-color="${cfg.tint}" stop-opacity=".20"/><stop offset="1" stop-color="${cfg.tint}" stop-opacity="0"/></radialGradient><linearGradient id="sc-sweep-gradient" x1="0" y1="0" x2="1" y2=".22"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".35" stop-color="${cfg.tint}" stop-opacity=".05"/><stop offset=".49" stop-color="${cfg.tint}" stop-opacity=".5"/><stop offset=".52" stop-color="#fff" stop-opacity=".62"/><stop offset=".59" stop-color="${cfg.tint}" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`);
  // Insert over the backgrounds but below the score, logo and clock lettering where possible.
@@ -1339,6 +1339,33 @@ function cbsLogoFitStyle(url,college){
 // Keep it local to the broadcast renderer so touchdown hiding still hides it.
 const SC_CHRISTMAS_START=Date.UTC(2026,11,25,5),SC_CHRISTMAS_END=Date.UTC(2026,11,26,5);
 const scChristmasToday=()=>Date.now()>=SC_CHRISTMAS_START&&Date.now()<SC_CHRISTMAS_END;
+
+// A temporary New Year's Day celebration, isolated from the game state.
+const SC_NEW_YEAR_START=Date.UTC(2027,0,1,5),SC_NEW_YEAR_END=Date.UTC(2027,0,2,5);
+const scNewYearToday=()=>Date.now()>=SC_NEW_YEAR_START&&Date.now()<SC_NEW_YEAR_END;
+for(const boundary of [SC_NEW_YEAR_START,SC_NEW_YEAR_END]){
+ const wait=boundary-Date.now();if(wait>0&&wait<2147483000)setTimeout(()=>{prev='';if(lastState)window.drawNFL2026(lastState)},wait+20);
+}
+function scNewYearGraphic(x,y,w,h,now){
+ const gold='#f9dc89',colors=[gold,'#78cce8','#f5e6bf','#d3b7ff',gold,'#9fe5ed'];
+ const locations=[[38,25,13],[100,20,20],[168,27,13],[232,17,15],[286,29,12],[614,29,12],[668,17,15],[732,27,13],[800,20,20],[862,25,13]];
+ let sparks='';
+ for(let i=0;i<locations.length;i++){
+   const [cx,cy,r]=locations[i],color=colors[i%colors.length];let rays='';
+   for(let j=0;j<12;j++){const a=j*Math.PI/6+(i%2?0.13:0),q=r*(j%3===0?.76:1);
+     const x1=Math.cos(a)*q*.47,y1=Math.sin(a)*q*.47,x2=Math.cos(a)*q,y2=Math.sin(a)*q;
+     rays+='<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+' L'+x2.toFixed(1)+' '+y2.toFixed(1)+'" stroke="'+color+'" stroke-width="1.25" stroke-linecap="round"/><circle cx="'+(x2*1.15).toFixed(1)+'" cy="'+(y2*1.15).toFixed(1)+'" r=".85" fill="'+color+'"/>';
+   }
+   const phase=-(((now+i*680)%5300)/1000);
+   sparks+='<g transform="translate('+cx+' '+cy+')"><g class="sc-ny-burst" style="--ny-delay:'+phase+'s">'+rays+'<circle r="1.4" fill="#fff7d7"/></g></g>';
+ }
+ const stars=[[60,10],[142,40],[200,6],[261,12],[314,21],[586,21],[639,12],[700,6],[758,40],[840,10]].map(([a,b],i)=>'<path d="M'+a+' '+(b-3)+' v6 M'+(a-3)+' '+b+' h6" stroke="'+(i%3?'#f9dc89':'#c9e9fc')+'" stroke-width=".9" stroke-linecap="round" opacity=".72"/>').join('');
+ return '<g class="sc-ny-art" transform="translate('+x+' '+y+') scale('+(w/900)+' '+(h/46)+')" pointer-events="none" aria-hidden="true">'+sparks+stars+'<path d="M326 27 H374 M526 27 H574" stroke="#d7be79" stroke-width="1" opacity=".65"/><text x="450" y="15" fill="#fff3cb" font-family="Arial, sans-serif" font-size="11.4" font-weight="800" letter-spacing="2.4" text-anchor="middle" paint-order="stroke" stroke="#15151d" stroke-width="1.5">HAPPY NEW YEAR</text><text x="450" y="39" fill="#ffe3a0" font-family="Arial, sans-serif" font-size="26" font-weight="900" letter-spacing="3.5" text-anchor="middle" paint-order="stroke" stroke="#28221a" stroke-width="1.8">2027</text></g>';
+}
+function scNewYearHeader(now){
+ return '<svg class="sc-new-year-header" viewBox="0 0 900 46" preserveAspectRatio="xMidYMid meet" focusable="false" role="img" aria-label="Happy New Year 2027">'+scNewYearGraphic(0,0,900,46,now)+'</svg>';
+}
+
 // Jerseys affect the panel color, never the team's standard logo.
 const scLegacyJerseyColor=(v)=>v.uniformLook==='black'?'#101820':v.uniformLook==='rivalry'?'#0B162A':v.bgColor;
 window.scLegacyJerseyColor=scLegacyJerseyColor;
@@ -1375,12 +1402,13 @@ function drawCollegeRibbon(s,a,h,ac,hc,accent,fg,flagMode,down,q,clock,pc,now){
   const ticks=Array.from({length:3},(_,i)=>'<i class="'+(i<num(v.timeoutCount,3)?'on':'')+'"></i>').join('');
   return '<div class="sc-ribbon-team '+side+'" style="--team:'+color+';--ink:'+(scLightPanel(color)?'#111923':'#fff')+'"><div class="sc-ribbon-logo">'+logo+'</div><div class="sc-ribbon-info"><div class="sc-ribbon-line"><div class="sc-ribbon-name" title="'+esc(name)+'">'+rank+esc(name)+'</div>'+rec+'</div></div><div class="sc-ribbon-ticks" aria-label="'+num(v.timeoutCount,3)+' timeouts">'+ticks+'</div><div class="sc-ribbon-score" data-role="'+side+'-score"'+motion(side,'scScore',490)+'><span>'+esc(v.score??0)+'</span></div></div>';
  };
- const kind=s.reviewActive?'':s.flag?'flag':s.timeoutActive?'timeout':s.fgActive?'fg':'';
+ const kind=s.reviewActive?'':s.flag?(['away','home'].includes(s.flagTeam)?'flag':''):s.timeoutActive?'timeout':s.fgActive?'fg':'';
  const event=kind==='flag'?(s.penaltyType?'FLAG · '+(s[s.flagTeam]?.code||'')+' · '+(s.penaltyDisplay||s.penaltyType)+' '+(s.penaltyYards||''):'FLAG · '+(s[s.flagTeam]?.code||'PENALTY')):kind==='timeout'?'TIMEOUT · '+(s.timeoutTeamName||s[s.timeoutSide]?.code||'')+' · '+(s.timeoutRemaining||''):kind==='fg'?(s[s.fgSide]?.code||'')+' · '+(s.fgYards||'—')+' YARD ATTEMPT':'';
  const callout=event?'<div class="sc-ribbon-event '+kind+'"'+motion('event','scEvent',650)+'>'+esc(event.toUpperCase())+'</div>':'';
  const low=/^\d+$/.test(String(pc))&&Number(pc)<=5;
  const ballSide=s.reviewActive||s.flag||s.timeoutActive?'status':String(down).toUpperCase()==='SPORTSCAST'||!['away','home'].includes(s.possession)?'none':s.possession;
- mount.innerHTML='<div class="sc-ribbon-frame">'+callout+'<div class="sc-ribbon" role="img" aria-label="'+esc('College football scoreboard '+a.code+' '+(a.score??0)+' '+h.code+' '+(h.score??0))+'">'+team(a,'away',ac)+'<div class="sc-ribbon-center"><div class="sc-ribbon-down'+(down==='2 PT ATTEMPT'?' two-point':'')+'" data-ball-side="'+ballSide+'" '+(flagMode?'data-flag-slot="true" ':'')+'style="--pos:'+accent+';--pos-ink:'+fg+'"><span'+motion('down','scDown',430)+'>'+esc(down)+'</span></div><div class="sc-ribbon-time"><span class="sc-ribbon-quarter">'+esc(q)+'</span><strong>'+esc(clock)+'</strong>'+(pc?'<span class="sc-ribbon-pc'+(low?' low':'')+'">'+esc(pc)+'</span>':'')+'</div></div>'+team(h,'home',hc)+'</div><div class="sc-ribbon-footer"><b>SportsCast</b><span>CFP Quarter Final</span></div></div>';
+ const newYear=scNewYearToday();
+ mount.innerHTML='<div class="sc-ribbon-frame'+(newYear?' sc-new-year-frame':'')+'">'+(newYear?scNewYearHeader(now):'')+callout+'<div class="sc-ribbon" role="img" aria-label="'+esc('College football scoreboard '+a.code+' '+(a.score??0)+' '+h.code+' '+(h.score??0))+'">'+team(a,'away',ac)+'<div class="sc-ribbon-center"><div class="sc-ribbon-down'+(down==='2 PT ATTEMPT'?' two-point':'')+'" data-ball-side="'+ballSide+'" '+(flagMode?'data-flag-slot="true" ':'')+'style="--pos:'+accent+';--pos-ink:'+fg+'"><span'+motion('down','scDown',430)+'>'+esc(down)+'</span></div><div class="sc-ribbon-time"><span class="sc-ribbon-quarter">'+esc(q)+'</span><strong>'+esc(clock)+'</strong>'+(pc?'<span class="sc-ribbon-pc'+(low?' low':'')+'">'+esc(pc)+'</span>':'')+'</div></div>'+team(h,'home',hc)+'</div><div class="sc-ribbon-footer"><b>SportsCast</b><span>CFP Quarter Final</span></div></div>';
 }
 
 function drawCBSComponent(s,a,h,ac,hc,accent,fg,flagMode,down,q,clock,pc,now){
@@ -1408,13 +1436,13 @@ function drawCBSComponent(s,a,h,ac,hc,accent,fg,flagMode,down,q,clock,pc,now){
   return '<div class="team-panel '+(side==='away'?'bills-panel':'jets-panel')+(scLightPanel(color)?' light-jersey':'')+'" style="--team-top:'+color+';--team-bottom:'+darkTeam(color)+'"><span class="sc-cbs-spotlight" aria-hidden="true"></span>'+(side==='away'?emblem+score:score+emblem)+'<div class="team-footer">'+(side==='away'?record+ticks:ticks+record)+'</div></div>';
  };
  const low=/^\d+$/.test(String(pc))&&Number(pc)<=5;
- const eventKind=s.reviewActive?'':s.flag?'flag':s.timeoutActive?'timeout':s.fgActive?'fg':s.demo?'demo':'';
+ const eventKind=s.reviewActive?'':s.flag?(['away','home'].includes(s.flagTeam)?'flag':''):s.timeoutActive?'timeout':s.fgActive?'fg':s.demo?'demo':'';
  const event=eventKind==='flag'?(s.penaltyType?'FLAG · '+(s[s.flagTeam]?.code||'')+' · '+(s.penaltyDisplay||s.penaltyType)+' '+(s.penaltyYards||''):'FLAG · '+(s[s.flagTeam]?.code||'PENALTY')):eventKind==='timeout'?'TIMEOUT · '+(s.timeoutTeamName||s[s.timeoutSide]?.code||'')+' · '+(s.timeoutRemaining||''):eventKind==='fg'?(s[s.fgSide]?.code||'')+' · '+(s.fgYards||'—')+' YARD ATTEMPT':eventKind==='demo'?'OPEN CONTROLLER TO SYNC A GAME':'';
  const callout=event?'<div class="sc-cbs-callout '+(['flag','fg'].includes(eventKind)?'raised':'lower')+(eventKind==='flag'?' yellow':'')+'" data-sc-callout="true"'+motion('event','scEvent',650)+'>'+esc(event.toUpperCase())+'</div>':'';
  const center='<div class="center-panel"><div class="top-row'+(flagMode?' flagged':'')+'"'+(flagMode?' data-flag-slot="true"':'')+' style="--down-top:'+downTop+';--down-bottom:'+darkDown(accent)+';--down-fg:'+fg+'"><span class="sc-cbs-spotlight" aria-hidden="true"></span><span class="down-distance'+(down.length>11?' down-long':'')+'" data-role="down-distance"'+motion('down','scDown',430)+'>'+ordinal(down)+'</span></div><div class="bottom-row"><span class="quarter'+(q.length>3?' quarter-long':'')+'" data-role="quarter">'+ordinal(q)+'</span><span class="divider" aria-hidden="true"></span><span class="game-clock" data-role="game-clock">'+esc(clock)+'</span><div class="play-clock-box'+(low?' low':'')+'"'+(!pc?' style="visibility:hidden"':'')+'><span class="play-clock" data-role="play-clock">'+esc(pc)+'</span></div></div></div>';
- const christmas=scChristmasToday();
+ const christmas=scChristmasToday(),newYear=scNewYearToday();
  const strand=christmas?'<svg class="sc-christmas-strand" width="544" height="18" viewBox="0 0 544 18" preserveAspectRatio="none" focusable="false" aria-hidden="true">'+scChristmasLights(4,0,536,24)+'</svg>':'';
- mount.innerHTML='<div class="sc-cbs-frame'+(christmas?' sc-christmas-frame':'')+(s.sport==='cfb'?' college-match':'')+'" data-layout="sportscast-wide" style="--cbs-sweep-delay:'+(-((now-scEpoch)%7800))+'ms">'+callout+strand+'<div class="cbs-scorebug" role="img" aria-label="'+esc('Sportscast scoreboard '+a.code+' '+(a.score??0)+' '+h.code+' '+(h.score??0))+'">'+teamPanel(a,'away',ac)+center+teamPanel(h,'home',hc)+'</div></div>';
+ mount.innerHTML='<div class="sc-cbs-frame'+(christmas?' sc-christmas-frame':'')+(newYear?' sc-new-year-frame':'')+(s.sport==='cfb'?' college-match':'')+'" data-layout="sportscast-wide" style="--cbs-sweep-delay:'+(-((now-scEpoch)%7800))+'ms">'+(newYear?scNewYearHeader(now):'')+callout+strand+'<div class="cbs-scorebug" role="img" aria-label="'+esc('Sportscast scoreboard '+a.code+' '+(a.score??0)+' '+h.code+' '+(h.score??0))+'">'+teamPanel(a,'away',ac)+center+teamPanel(h,'home',hc)+'</div></div>';
  sizeCBS();
 }
 let cbsResizeObserver;
@@ -1422,7 +1450,7 @@ function sizeCBS(){
  if(!mount||mount.dataset.renderer!=='cbs')return;
  const w=mount.clientWidth||548;
  const overlay=true;
- const ratio=Math.min(w/610, overlay?Math.max(.25,window.innerHeight*.98/(scChristmasToday()?139:122)):Infinity);
+ const ratio=Math.min(w/610, overlay?Math.max(.25,window.innerHeight*.98/(scNewYearToday()?158:scChristmasToday()?139:122)):Infinity);
  mount.style.setProperty('--sc-cbs-scale',String(Math.max(.25,ratio)));
 }
 window.drawNFL2026=function(s){
@@ -1433,14 +1461,14 @@ window.drawNFL2026=function(s){
  const pos=['away','home'].includes(s.possession)?s.possession:'none', ball=pos==='away'?a:pos==='home'?h:null;
  let down=s.reviewActive?'REVIEW':s.flag?'FLAG':s.timeoutActive?'TIMEOUT':ball&&!s.cfbDownHidden?(s.cfbDown||ball.tabText||'SPORTSCAST'):'SPORTSCAST';
  if((s.quarter==='HALFTIME'||s.quarter==='FINAL')&&!s.flag&&!s.reviewActive&&!s.timeoutActive)down='SPORTSCAST';
- const flagMode=s.flag&&!s.reviewActive, statusSide=flagMode&&['away','home'].includes(s.flagTeam)?s.flagTeam:pos;
+ const flagMode=s.flag&&!s.reviewActive, statusSide=flagMode?(['away','home'].includes(s.flagTeam)?s.flagTeam:'none'):pos;
  const flagSlot=flagMode?' data-flag-slot="true"':'';
  const accent=s.reviewActive?'#c31e34':s.flag?'#f5cf37':s.timeoutActive?'#24527a':ball?hex(ball.bgColor):'#202730', fg=scLightPanel(accent)?'#171717':'#fff';
  const clock=s.clockHidden?'':s.clock||'15:00',q=s.quarter==='HALFTIME'?'HALF':s.quarter||'1ST',pc=s.playclockHidden?'':s.playclock||'40';
  down=announcedDown(s,a,h,pos,down);
  const scNow=scTrack(s,d,a,h,pos,down,clock,pc,q);
- const christmas=scChristmasToday();
- const key=JSON.stringify([christmas,d,s.sport,a,h,pos,down,clock,q,pc,s.scale,s.fgActive,s.fgYards,s.fgSide,s.flag,s.penaltyType,s.penaltyDisplay,s.penaltyYards,s.timeoutActive,s.timeoutRemaining,s.timeoutTeamName,s.reviewActive,s.flagTeam,s.touchdownId,s.touchdownActive,s.demo,loaded.has(a.logoUrl),loaded.has(h.logoUrl)]);if(key===prev)return;prev=key;
+ const christmas=scChristmasToday(),newYear=scNewYearToday();mount.dataset.newyear=String(newYear);
+ const key=JSON.stringify([christmas,newYear,d,s.sport,a,h,pos,down,clock,q,pc,s.scale,s.fgActive,s.fgYards,s.fgSide,s.flag,s.penaltyType,s.penaltyDisplay,s.penaltyYards,s.timeoutActive,s.timeoutRemaining,s.timeoutTeamName,s.reviewActive,s.flagTeam,s.touchdownId,s.touchdownActive,s.demo,loaded.has(a.logoUrl),loaded.has(h.logoUrl)]);if(key===prev)return;prev=key;
  mount.style.width=Math.max(65,Math.min(100,parseFloat(s.scale)||100))+'%';
  if(d==='espn'){mount.dataset.renderer='espn';drawCollegeRibbon(s,a,h,ac,hc,accent,fg,flagMode,down,q,clock,pc,scNow);return;}
  if(d==='cbs'){
@@ -1468,7 +1496,7 @@ window.drawNFL2026=function(s){
 
   if(s.sport==='cfb'){const label=v=>(v.rank?'#'+v.rank+' ':'')+((v.name||v.code||'TEAM').length>15?(v.code||'TEAM'):(v.name||v.code||'TEAM')).toUpperCase();g+=text(137,177,label(a),17,'paint-order="stroke" stroke="#000" stroke-width="2"')+text(763,177,label(h),17,'paint-order="stroke" stroke="#000" stroke-width="2"');}
  }
- const eventKind=s.reviewActive?'':s.flag?'flag':s.timeoutActive?'timeout':s.fgActive?'fg':s.demo?'demo':'';
+ const eventKind=s.reviewActive?'':s.flag?(['away','home'].includes(s.flagTeam)?'flag':''):s.timeoutActive?'timeout':s.fgActive?'fg':s.demo?'demo':'';
  const event=eventKind==='flag'?(s.penaltyType?`FLAG · ${s[s.flagTeam]?.code||''} · ${s.penaltyDisplay||s.penaltyType} ${s.penaltyYards||''}`:`FLAG · ${s[s.flagTeam]?.code||'PENALTY'}`):eventKind==='timeout'?`TIMEOUT · ${s.timeoutTeamName||s[s.timeoutSide]?.code||''} · ${s.timeoutRemaining||''}`:eventKind==='fg'?`${s[s.fgSide]?.code||''} · ${s.fgYards||'—'} YARD ATTEMPT`:eventKind==='demo'?'OPEN CONTROLLER TO SYNC A GAME':'';
  const scoreTop=8;
  // Penalty and field-goal strips sit 4 units above each design's tallest element.
@@ -1476,7 +1504,8 @@ window.drawNFL2026=function(s){
  const raised=eventKind==='flag'||eventKind==='fg', eventY=raised?scoreTop-(christmas?46:28):(s.sport==='cfb'?190:169);
  if(event){g+=rect(180,eventY,540,24,eventKind==='flag'?'#e5c235':'#101827','rx="4" data-sc-callout="true"')+text(450,eventY+17,event.toUpperCase(),Math.min(15,Math.max(10,Math.floor(510/(event.length*.60)))),`fill="${eventKind==='flag'?'#101010':'#fff'}" data-sc-event="true"`)}
  if(christmas)g+=scChristmasLights(46,-10,808,30);
- const viewBox=christmas?(s.sport==='cfb'?'0 -46 900 268':'0 -46 900 246'):(s.sport==='cfb'?'0 -28 900 250':'0 -28 900 228');
+ if(newYear)g+=scNewYearGraphic(0,-76,900,44,scNow);
+ const viewBox=newYear?(s.sport==='cfb'?'0 -76 900 298':'0 -76 900 276'):christmas?(s.sport==='cfb'?'0 -46 900 268':'0 -46 900 246'):(s.sport==='cfb'?'0 -28 900 250':'0 -28 900 228');
  mount.innerHTML=`<svg viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(d)} scoreboard ${esc(a.code)} ${esc(a.score)} ${esc(h.code)} ${esc(h.score)}"><defs>${defs}</defs><g font-family="Arial, Helvetica, sans-serif" font-weight="800" fill="#fff" style="font-variant-numeric:tabular-nums">${g}</g></svg>`;
  scDecorate(mount.firstElementChild,s,d,a,h,pos,down,clock,pc,q,event,scNow);
 };
@@ -1592,7 +1621,7 @@ function draw(s){if(!s)return;s={...s,design:s.sport==='cfb'&&s.design==='espn'?
  $('nn-clock').style.visibility=s.clockHidden?'hidden':'visible';$('nn-playclock').hidden=!!s.playclockHidden||document.getElementById('nfl-night').dataset.halftime==='true';
  $('nn-bug').style.maxWidth=s.scale||'100%';document.getElementById('nfl-night').style.setProperty('--cbs-scale',String(Math.max(.65,Math.min(1,(parseFloat(s.scale)||100)/100))));document.getElementById('nfl-night').dataset.design=s.design;const badge=$('nn-bug').querySelector('.center .symbol');
  const hasBall=(s.design==='tv'||s.design==='prime') && (s.possession==='away'||s.possession==='home');
- const flagged=!!s.flag&&(s.flagTeam==='away'||s.flagTeam==='home');
+ const flagged=!!s.flag;
  badge.textContent=(s.design==='tv'||s.design==='prime')?(s.reviewActive?'REVIEW':flagged?'⚑ FLAG':s.timeoutActive?'TIMEOUT':hasBall?String(s.centerText||'1ST & 10'):(s.design==='prime'?'SPORTS CAST':'SPORTSCAST')):'✦ ◉ ✦';badge.classList.toggle('review-center',(s.design==='tv'||s.design==='prime')&&!!s.reviewActive);
  badge.classList.toggle('flagged-center',(s.design==='tv'||s.design==='prime')&&flagged);badge.classList.toggle('timeout-center',(s.design==='tv'||s.design==='prime')&&!!s.timeoutActive&&!flagged);
  badge.classList.toggle('has-possession',hasBall);badge.classList.toggle('prime-neutral',s.design==='prime'&&!s.reviewActive&&!flagged&&!s.timeoutActive&&(!hasBall||String(s.centerText||'')==='SPORTS CAST'));
@@ -1601,7 +1630,7 @@ function draw(s){if(!s)return;s={...s,design:s.sport==='cfb'&&s.design==='espn'?
  badge.style.color=s.reviewActive&&s.design==='tv'?'#fff':flagged&&s.design==='tv'?'#1f1b14':'';
  document.getElementById('nfl-night').dataset.possession=(s.sport==='cfb'||s.design==='fox'||s.design==='tv'||s.design==='cbs'||s.design==='prime')&&(s.possession==='away'||s.possession==='home')?s.possession:'none';
  $('nn-flag-banner').hidden=true;document.getElementById('nfl-night').dataset.flagSide=flagged?s.flagTeam:'none';
- const hasPenalty=flagged&&!!s.penaltyType&&!!s.penaltyYards;
+ const hasPenalty=flagged&&['away','home'].includes(s.flagTeam)&&!!s.penaltyType&&!!s.penaltyYards;
  for(const side of ['away','home']){
   const target=$('nn-penalty-'+side),visible=hasPenalty&&s.flagTeam===side;
   target.hidden=!visible;
@@ -1656,9 +1685,9 @@ function draw(s){if(!s)return;s={...s,design:s.sport==='cfb'&&s.design==='espn'?
   down.style.background=review?'#c2172c':flagged?'#efc332':s.timeoutActive?'#233a5b':showDown?(v.bgColor||'#22354c'):'#050505';
   down.style.borderColor=review?'#ff8796':flagged?'#fff0a7':s.timeoutActive?'#6d89ae':showDown?(v.trimColor||'#7fa1c2'):'#303239';
   const event=$('nn-cfb-event');let message='';
-  if(flagged)message='FLAG · '+String(s[s.flagTeam]?.name||s[s.flagTeam]?.code||'TEAM')+(s.penaltyDisplay&&s.penaltyYards?' · '+String(s.penaltyDisplay)+' · '+String(s.penaltyYards):'');
-  else if(!review&&s.timeoutActive)message='TIMEOUT · '+String(s.timeoutTeamName||'TEAM')+' · '+String(s.timeoutRemaining||'');
-  else if(!review&&s.fgActive)message=(s.fgYards||'—')+' YARD ATTEMPT · '+String(s[s.fgSide]?.name||'TEAM');
+  if(flagged&&['away','home'].includes(s.flagTeam))message='FLAG · '+String(s[s.flagTeam]?.name||s[s.flagTeam]?.code||'TEAM')+(s.penaltyDisplay&&s.penaltyYards?' · '+String(s.penaltyDisplay)+' · '+String(s.penaltyYards):'');
+  else if(!flagged&&!review&&s.timeoutActive)message='TIMEOUT · '+String(s.timeoutTeamName||'TEAM')+' · '+String(s.timeoutRemaining||'');
+  else if(!flagged&&!review&&s.fgActive)message=(s.fgYards||'—')+' YARD ATTEMPT · '+String(s[s.fgSide]?.name||'TEAM');
   if(s.demo)message='OPEN CONTROLLER TO SYNC A GAME';
   event.classList.toggle('raised-event',flagged||(!review&&!s.timeoutActive&&s.fgActive));event.classList.toggle('flag-event',flagged);event.hidden=!message;event.textContent=message.toUpperCase();
  }
@@ -2891,4 +2920,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 <style>
 #nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-down.two-point{font-size:clamp(7px,1.17cqw,15px);letter-spacing:.02em;white-space:nowrap}
+</style>
+
+<style>
+/* New Year's Day: reserve the top area for fireworks, with a separate event row below. */
+#nfl-night #nfl26-render .sc-new-year-header{position:absolute;left:0;top:0;width:100%;height:32px;max-height:none;display:block;pointer-events:none;overflow:visible;z-index:2;filter:drop-shadow(0 1px 2px #0009)}
+#nfl-night #nfl26-render .sc-cbs-frame.sc-new-year-frame{padding-top:54px}
+#nfl-night #nfl26-render .sc-cbs-frame.sc-new-year-frame .sc-cbs-callout.raised{top:36px}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-frame.sc-new-year-frame{--ny-h:clamp(22px,3.65cqw,46px);padding-top:calc(clamp(15px,2.65cqw,34px) + clamp(3px,.42cqw,5px) + var(--ny-h))}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-new-year-header{height:var(--ny-h)}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-new-year-frame .sc-ribbon-event{top:var(--ny-h)}
+#nfl-night #nfl26-render[data-renderer="espn"][data-newyear="true"]::after{top:calc(clamp(15px,2.65cqw,34px) + clamp(3px,.42cqw,5px) + clamp(22px,3.65cqw,46px))}
+#nfl-night #nfl26-render .sc-ny-burst{transform-box:fill-box;transform-origin:center;animation:scNyFirework 5.3s ease-out var(--ny-delay) infinite}
+@keyframes scNyFirework{0%,100%{opacity:.2;transform:scale(.55)}26%{opacity:.94;transform:scale(1)}68%{opacity:.65;transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){#nfl-night #nfl26-render .sc-ny-burst{animation:none;opacity:.85;transform:none}}
 </style>
