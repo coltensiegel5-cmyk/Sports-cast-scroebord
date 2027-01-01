@@ -524,6 +524,8 @@ class Handler(BaseHTTPRequestHandler):
             cleaned['cfbDesign'] = cleaned['design']
             cleaned['reviewActive'] = bool(data.get('reviewActive', False))
             cleaned['cfbDown'] = str(data.get('cfbDown', '1ST & 10'))[:44]
+            incomplete_id = str(data.get('incompleteDownId', ''))[:48]
+            cleaned['incompleteDownId'] = incomplete_id if re.fullmatch(r'[1-4]:[0-9]{1,16}:[0-9]{1,10}', incomplete_id) else ''
             cleaned['cfbDownHidden'] = bool(data.get('cfbDownHidden', False))
             cleaned['possession'] = data.get('possession') if data.get('possession') in ('away', 'home') else 'none'
             cleaned['flagTeam'] = data.get('flagTeam') if data.get('flagTeam') in ('away', 'home') else 'none'

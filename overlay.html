@@ -1218,8 +1218,10 @@ function announcedDown(s,a,h,pos,down){
  const context=JSON.stringify([s.sport||'nfl',a.code,h.code,pos]);
  const sameContext=scDownPrevious?.context===context;
  const priorNumber=sameContext?scDownPrevious.number:0;
- scDownPrevious={context,number:eligible?number:0};
- if(!eligible||!sameContext||number===1||/\bGOAL\b/i.test(down))cancelDownAnnouncement();
+ const incompleteId=String(s.incompleteDownId||'');
+ const incompleteNow=!!incompleteId&&incompleteId!==scDownPrevious?.incompleteId&&incompleteId.startsWith(String(number)+':');
+ scDownPrevious={context,number:eligible?number:0,incompleteId};
+ if(incompleteNow||!eligible||!sameContext||number===1||/\bGOAL\b/i.test(down))cancelDownAnnouncement();
  else if(priorNumber>0&&priorNumber!==number&&number>=2){
   cancelDownAnnouncement();
   scDownMessage=({2:'2ND DOWN',3:'3RD DOWN',4:'4TH DOWN'})[number];
