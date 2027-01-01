@@ -1212,7 +1212,7 @@ function redrawDownAtExpiry(){
 }
 function announcedDown(s,a,h,pos,down){
  const now=performance.now();
- const match=String(down).match(/^\s*([1-4])(?:ST|ND|RD|TH)?\b/i);
+ const match=String(down).match(/^\s*([1-4])(?:ST|ND|RD|TH)?\s*&/i);
  const number=match?Number(match[1]):0;
  const eligible=!!number&&pos!=='none'&&!s.cfbDownHidden&&!s.flag&&!s.reviewActive&&!s.timeoutActive&&!s.touchdownActive&&!['HALFTIME','FINAL'].includes(s.quarter);
  const context=JSON.stringify([s.sport||'nfl',a.code,h.code,pos]);
@@ -1380,7 +1380,7 @@ function drawCollegeRibbon(s,a,h,ac,hc,accent,fg,flagMode,down,q,clock,pc,now){
  const callout=event?'<div class="sc-ribbon-event '+kind+'"'+motion('event','scEvent',650)+'>'+esc(event.toUpperCase())+'</div>':'';
  const low=/^\d+$/.test(String(pc))&&Number(pc)<=5;
  const ballSide=s.reviewActive||s.flag||s.timeoutActive?'status':String(down).toUpperCase()==='SPORTSCAST'||!['away','home'].includes(s.possession)?'none':s.possession;
- mount.innerHTML='<div class="sc-ribbon-frame">'+callout+'<div class="sc-ribbon" role="img" aria-label="'+esc('College football scoreboard '+a.code+' '+(a.score??0)+' '+h.code+' '+(h.score??0))+'">'+team(a,'away',ac)+'<div class="sc-ribbon-center"><div class="sc-ribbon-down" data-ball-side="'+ballSide+'" '+(flagMode?'data-flag-slot="true" ':'')+'style="--pos:'+accent+';--pos-ink:'+fg+'"><span'+motion('down','scDown',430)+'>'+esc(down)+'</span></div><div class="sc-ribbon-time"><span class="sc-ribbon-quarter">'+esc(q)+'</span><strong>'+esc(clock)+'</strong>'+(pc?'<span class="sc-ribbon-pc'+(low?' low':'')+'">'+esc(pc)+'</span>':'')+'</div></div>'+team(h,'home',hc)+'</div><div class="sc-ribbon-footer"><b>SportsCast</b><span>CFP Quarter Final</span></div></div>';
+ mount.innerHTML='<div class="sc-ribbon-frame">'+callout+'<div class="sc-ribbon" role="img" aria-label="'+esc('College football scoreboard '+a.code+' '+(a.score??0)+' '+h.code+' '+(h.score??0))+'">'+team(a,'away',ac)+'<div class="sc-ribbon-center"><div class="sc-ribbon-down'+(down==='2 PT ATTEMPT'?' two-point':'')+'" data-ball-side="'+ballSide+'" '+(flagMode?'data-flag-slot="true" ':'')+'style="--pos:'+accent+';--pos-ink:'+fg+'"><span'+motion('down','scDown',430)+'>'+esc(down)+'</span></div><div class="sc-ribbon-time"><span class="sc-ribbon-quarter">'+esc(q)+'</span><strong>'+esc(clock)+'</strong>'+(pc?'<span class="sc-ribbon-pc'+(low?' low':'')+'">'+esc(pc)+'</span>':'')+'</div></div>'+team(h,'home',hc)+'</div><div class="sc-ribbon-footer"><b>SportsCast</b><span>CFP Quarter Final</span></div></div>';
 }
 
 function drawCBSComponent(s,a,h,ac,hc,accent,fg,flagMode,down,q,clock,pc,now){
@@ -2887,4 +2887,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  top:calc(clamp(15px,2.65cqw,34px) + clamp(3px,.42cqw,5px));
  height:calc(clamp(32px,4.42cqw,56px) - clamp(3px,.42cqw,5px));
 }
+</style>
+
+<style>
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-down.two-point{font-size:clamp(7px,1.17cqw,15px);letter-spacing:.02em;white-space:nowrap}
 </style>
