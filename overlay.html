@@ -1377,7 +1377,8 @@ function drawCollegeRibbon(s,a,h,ac,hc,accent,fg,flagMode,down,q,clock,pc,now){
  const event=kind==='flag'?(s.penaltyType?'FLAG · '+(s[s.flagTeam]?.code||'')+' · '+(s.penaltyDisplay||s.penaltyType)+' '+(s.penaltyYards||''):'FLAG · '+(s[s.flagTeam]?.code||'PENALTY')):kind==='timeout'?'TIMEOUT · '+(s.timeoutTeamName||s[s.timeoutSide]?.code||'')+' · '+(s.timeoutRemaining||''):kind==='fg'?(s[s.fgSide]?.code||'')+' · '+(s.fgYards||'—')+' YARD ATTEMPT':'';
  const callout=event?'<div class="sc-ribbon-event '+kind+'"'+motion('event','scEvent',650)+'>'+esc(event.toUpperCase())+'</div>':'';
  const low=/^\d+$/.test(String(pc))&&Number(pc)<=5;
- mount.innerHTML='<div class="sc-ribbon-frame">'+callout+'<div class="sc-ribbon" role="img" aria-label="'+esc('College football scoreboard '+a.code+' '+(a.score??0)+' '+h.code+' '+(h.score??0))+'">'+team(a,'away',ac)+'<div class="sc-ribbon-center"><div class="sc-ribbon-down" '+(flagMode?'data-flag-slot="true" ':'')+'style="--pos:'+accent+';--pos-ink:'+fg+'"><span'+motion('down','scDown',430)+'>'+esc(down)+'</span></div><div class="sc-ribbon-time"><span class="sc-ribbon-quarter">'+esc(q)+'</span><strong>'+esc(clock)+'</strong>'+(pc?'<span class="sc-ribbon-pc'+(low?' low':'')+'">'+esc(pc)+'</span>':'')+'</div></div>'+team(h,'home',hc)+'</div><div class="sc-ribbon-footer"><b>SportsCast</b><span>CFP Quarter Final</span></div></div>';
+ const ballSide=s.reviewActive||s.flag||s.timeoutActive?'status':String(down).toUpperCase()==='SPORTSCAST'||!['away','home'].includes(s.possession)?'none':s.possession;
+ mount.innerHTML='<div class="sc-ribbon-frame">'+callout+'<div class="sc-ribbon" role="img" aria-label="'+esc('College football scoreboard '+a.code+' '+(a.score??0)+' '+h.code+' '+(h.score??0))+'">'+team(a,'away',ac)+'<div class="sc-ribbon-center"><div class="sc-ribbon-down" data-ball-side="'+ballSide+'" '+(flagMode?'data-flag-slot="true" ':'')+'style="--pos:'+accent+';--pos-ink:'+fg+'"><span'+motion('down','scDown',430)+'>'+esc(down)+'</span></div><div class="sc-ribbon-time"><span class="sc-ribbon-quarter">'+esc(q)+'</span><strong>'+esc(clock)+'</strong>'+(pc?'<span class="sc-ribbon-pc'+(low?' low':'')+'">'+esc(pc)+'</span>':'')+'</div></div>'+team(h,'home',hc)+'</div><div class="sc-ribbon-footer"><b>SportsCast</b><span>CFP Quarter Final</span></div></div>';
 }
 
 function drawCBSComponent(s,a,h,ac,hc,accent,fg,flagMode,down,q,clock,pc,now){
@@ -1680,8 +1681,10 @@ const collegeRibbonPreview=new URLSearchParams(location.search).get('preview')==
 if(collegeRibbonPreview){
  // Read-only local fixture for inspecting the new layout, never modifies the live game or cached OBS state.
  const sample=initialState();
+ const previewPossession=new URLSearchParams(location.search).get('possession');
+ const samplePossession=['away','home','none'].includes(previewPossession)?previewPossession:'away';
  const team=(base,code,name,id,bg,trim,rank,record)=>({...base,code,name,teamId:id,bgColor:bg,trimColor:trim,rank,record,logoHidden:false,recordHidden:false,logoUrl:'https://a.espncdn.com/i/teamlogos/ncaa/500/'+id+'.png'});
- draw({...sample,sport:'cfb',design:'espn',demo:false,away:team(sample.away,'IND','Indiana','84','#990000','#EEEDDD','10','11-1'),home:team(sample.home,'ND','Notre Dame','87','#0C2340','#C99700','7','11-1'),possession:'away',clock:'14:54',quarter:'1ST',playclock:'40',playclockHidden:false,cfbDown:'1ST & 10',cfbDownHidden:false});
+ draw({...sample,sport:'cfb',design:'espn',demo:false,away:team(sample.away,'IND','Indiana','84','#990000','#EEEDDD','10','11-1'),home:team(sample.home,'ND','Notre Dame','87','#0C2340','#C99700','7','11-1'),possession:samplePossession,clock:'14:54',quarter:'1ST',playclock:'40',playclockHidden:false,cfbDown:'1ST & 10',cfbDownHidden:false});
 }else{
 try{
   const prior=JSON.parse(localStorage.getItem(OBS_CACHE_KEY)||'null');
@@ -2843,5 +2846,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team.home .sc-ribbon-info::before{
  background:linear-gradient(270deg,transparent 34%,#ffffff15 78%,transparent 100%),
  repeating-linear-gradient(250deg,transparent 0 11px,#ffffff08 11px 12px,transparent 12px 18px);
+}
+</style>
+
+<style>
+/* The live possession signal lights only the appropriate half of the down bar.
+   Special callouts retain the full-width status color. */
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-down[data-ball-side="away"]{
+ background:linear-gradient(180deg,#ffffff20,transparent 52%,#00000016),linear-gradient(90deg,var(--pos) 0%,var(--pos) 49.5%,#141d2a 49.5%,#0b111a 100%);
+ color:#fff;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-down[data-ball-side="home"]{
+ background:linear-gradient(180deg,#ffffff20,transparent 52%,#00000016),linear-gradient(270deg,var(--pos) 0%,var(--pos) 49.5%,#141d2a 49.5%,#0b111a 100%);
+ color:#fff;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-down[data-ball-side="away"] span,
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-down[data-ball-side="home"] span{
+ text-shadow:0 1px 2px #000b,0 0 2px #000c;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-down[data-ball-side="none"]{
+ background:linear-gradient(#26313e,#111923);color:#fff;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-down[data-flag-slot="true"]{
+ background:#f5cf37;color:#171717;
 }
 </style>
