@@ -259,7 +259,7 @@ def _load_saved_state(path):
         value=json.loads(path.read_text(encoding='utf-8'))
         if not (isinstance(value,dict) and isinstance(value.get('away'),dict) and isinstance(value.get('home'),dict)):
             return None
-        value['design'] = 'fox' if value.get('design') == 'fox' else 'cbs'
+        value['design'] = 'espn' if value.get('sport') == 'cfb' and value.get('design') == 'espn' else 'fox' if value.get('design') == 'fox' else 'cbs'
         value['cfbDesign'] = value['design']
         if value.get('sport') == 'cfb':
             for side in ('away','home'): _normalize_college_logo(value[side])
@@ -517,7 +517,7 @@ class Handler(BaseHTTPRequestHandler):
                     cleaned[side][colorfield] = raw if re.fullmatch(r'#[0-9a-fA-F]{6}', raw) else '#254a73'
             for k in ('clock','quarter','playclock','scale'):
                 cleaned[k] = str(data.get(k, ''))[:40]
-            cleaned['design'] = 'fox' if data.get('design') == 'fox' else 'cbs'
+            cleaned['design'] = 'espn' if data.get('sport') == 'cfb' and data.get('design') == 'espn' else 'fox' if data.get('design') == 'fox' else 'cbs'
             cleaned['sport'] = 'cfb' if data.get('sport') == 'cfb' else 'nfl'
             if cleaned['sport'] == 'cfb':
                 for side in ('away','home'): _normalize_college_logo(cleaned[side])
