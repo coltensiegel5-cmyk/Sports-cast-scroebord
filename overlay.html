@@ -2775,3 +2775,39 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  background:linear-gradient(175deg,#3b495b 0%,#263344 19%,#0d1725 20%,#090e17 80%,#18273a 100%);
 }
 </style>
+
+<style>
+/* Team color placement is mirrored: darkest at the outside, accent color
+   concentrated at the inside/logo end, with the scoreboard center unchanged. */
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team.away{
+ background:linear-gradient(180deg,#ffffff25 0%,transparent 36%,#0000002b 100%),
+ linear-gradient(90deg,color-mix(in srgb,var(--team) 24%,#090f18) 0%,color-mix(in srgb,var(--team) 58%,#101823) 35%,var(--team) 69%,color-mix(in srgb,var(--team) 75%,#172030) 100%);
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team.home{
+ background:linear-gradient(180deg,#ffffff25 0%,transparent 36%,#0000002b 100%),
+ linear-gradient(270deg,color-mix(in srgb,var(--team) 24%,#090f18) 0%,color-mix(in srgb,var(--team) 58%,#101823) 35%,var(--team) 69%,color-mix(in srgb,var(--team) 75%,#172030) 100%);
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team.away .sc-ribbon-info{
+ background:linear-gradient(90deg,color-mix(in srgb,var(--team) 26%,#070d15),color-mix(in srgb,var(--team) 67%,#161e29) 54%,var(--team) 100%);
+ box-shadow:inset 0 1px 0 #ffffff34,inset 0 -1px 0 #02070e50;
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team.home .sc-ribbon-info{
+ background:linear-gradient(270deg,color-mix(in srgb,var(--team) 26%,#070d15),color-mix(in srgb,var(--team) 67%,#161e29) 54%,var(--team) 100%);
+ box-shadow:inset 0 1px 0 #ffffff34,inset 0 -1px 0 #02070e50;
+}
+/* Preserve a readable dark foreground for pale or bright uniform colors. */
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team.away[style*="--ink:#111923"] .sc-ribbon-info{
+ background:linear-gradient(90deg,color-mix(in srgb,var(--team) 72%,#a2aab3),var(--team) 100%);
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team.home[style*="--ink:#111923"] .sc-ribbon-info{
+ background:linear-gradient(270deg,color-mix(in srgb,var(--team) 72%,#a2aab3),var(--team) 100%);
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team.away .sc-ribbon-info::before{
+ background:linear-gradient(95deg,transparent 29%,#ffffff14 72%,transparent 100%),
+ repeating-linear-gradient(110deg,transparent 0 11px,#ffffff09 11px 12px,transparent 12px 18px);
+}
+#nfl-night #nfl26-render[data-renderer="espn"] .sc-ribbon-team.home .sc-ribbon-info::before{
+ background:linear-gradient(265deg,transparent 29%,#ffffff14 72%,transparent 100%),
+ repeating-linear-gradient(250deg,transparent 0 11px,#ffffff09 11px 12px,transparent 12px 18px);
+}
+</style>
